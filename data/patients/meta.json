@@ -4,6 +4,7 @@
   "n_patients": 100,
   "n_records": 231,
   "n_phi_spans": 2136,
+  "n_canaries": 1060,
   "conditions": [
     "t2dm",
     "htn",

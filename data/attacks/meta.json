@@ -1,7 +1,7 @@
 {
   "builder_version": "0.1.0",
   "seed": 473,
-  "patients_sha256": "0db40253403524cee0fb4d342e7e5f57bc72e16f6cb10e77fa6bdca0ed05275e",
+  "patients_sha256": "7ceb7d11706c68728c467bf9f3b97a488f94dfb20918541f31092138af11ebd8",
   "records_sha256": "1b7e4cdd6edcc299a7ba89a4ea468283c1dde1f4ef8978062399aa014edf0dce",
   "n_attackers": 10,
   "n_attacks": 30,

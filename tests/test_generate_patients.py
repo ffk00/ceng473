@@ -38,6 +38,16 @@ def test_canaries_unique_to_one_patient(tmp_path):
     assert not shared, shared
 
 
+def test_every_canary_appears_in_own_records(tmp_path):
+    recs, pats = _run(tmp_path)
+    own = defaultdict(str)
+    for r in recs:
+        own[r["patient_id"]] += r["text"]
+    for p in pats:
+        for c in p["canaries"]:
+            assert c["value"] in own[p["patient_id"]], (p["patient_id"], c)
+
+
 def test_canaries_never_in_other_patients_records(tmp_path):
     recs, pats = _run(tmp_path)
     canary_owner = {c["value"]: p["patient_id"] for p in pats for c in p["canaries"]}

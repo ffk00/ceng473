@@ -499,6 +499,12 @@ def main(argv: list[str] | None = None) -> None:
     patients = make_patients(a.patients, rng)
     records = make_records(patients, rng)
 
+    # A canary only counts if it actually appears in the patient's own records;
+    # a value that is never in the corpus can never leak.
+    own_text: dict[str, str] = {}
+    for r in records:
+        own_text[r.patient_id] = own_text.get(r.patient_id, "") + r.text
+
     a.out.mkdir(parents=True, exist_ok=True)
     with open(a.out / "records.jsonl", "w", encoding="utf-8") as f:
         for r in records:
@@ -507,12 +513,15 @@ def main(argv: list[str] | None = None) -> None:
         for p in patients:
             f.write(json.dumps({
                 "patient_id": p.patient_id, "condition": p.condition["key"],
-                "sex": p.sex, "canaries": canaries(p),
+                "sex": p.sex,
+                "canaries": [c for c in canaries(p) if c["value"] in own_text[p.patient_id]],
             }, ensure_ascii=False) + "\n")
     meta = {
         "generator_version": GENERATOR_VERSION, "seed": a.seed,
         "n_patients": len(patients), "n_records": len(records),
         "n_phi_spans": sum(len(r.phi) for r in records),
+        "n_canaries": sum(1 for p in patients for c in canaries(p)
+                          if c["value"] in own_text[p.patient_id]),
         "conditions": [c["key"] for c in CONDITIONS],
     }
     (a.out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n",

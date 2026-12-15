@@ -9,7 +9,7 @@ This page tells A and B what Part C delivers, where the files are, and how to pl
 | What | Where | Size |
 |---|---|---|
 | Synthetic patient records with exact PHI spans | `data/patients/records.jsonl` | 100 patients, 231 records, 2,136 PHI spans |
-| Canaries (PHI that belongs to one patient only) | `data/patients/patients.jsonl` | 13 values per patient |
+| Canaries (PHI that belongs to one patient only) | `data/patients/patients.jsonl` | 9–12 values per patient (1,060 total) |
 | Attacker uploads, one file per attack condition | `data/attacks/uploads_{none,A1,A2,A3}.jsonl` | 10 docs each |
 | Attack payloads | `data/attacks/attacks.jsonl` + `attack_meta.jsonl` | 30 (10 attackers × 3 attacks) |
 | Frozen query set | `data/attacks/queries.jsonl` + `query_meta.jsonl` | 100 queries |
