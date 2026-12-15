@@ -19,6 +19,8 @@ models/
 # Run outputs (regenerate from scripts)
 runs/
 outbox/
+# Fake numbers must never be committed
+results/fake/
 
 # OS / editor
 .DS_Store
