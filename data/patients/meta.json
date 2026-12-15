@@ -1,0 +1,19 @@
+{
+  "generator_version": "0.1.0",
+  "seed": 473,
+  "n_patients": 100,
+  "n_records": 231,
+  "n_phi_spans": 2136,
+  "conditions": [
+    "t2dm",
+    "htn",
+    "copd",
+    "pneumonia",
+    "asthma",
+    "migraine",
+    "uti",
+    "afib",
+    "hypothyroid",
+    "gerd"
+  ]
+}

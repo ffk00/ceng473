@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Third-party data: download locally, never commit (see data/README.md)
+data/raw/
+
+# NER weights never go into git (README §12)
+models/
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+
+# Run outputs (regenerate from scripts)
+runs/
+outbox/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
