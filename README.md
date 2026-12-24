@@ -158,3 +158,40 @@ The final deadline is still unknown. We assume mid-January.
 2. Which two LLMs. The pilot decides, based on Turkish quality and speed.
 3. Compute. A's GPU (12 GB) for the full grid, or Colab as a backup.
 4. What we may publish about the NER model beyond the synthetic-only variant.
+
+## 14. Code layout and ownership
+
+The code is split so A, B and C each own one folder and meet only at the §10 contracts.
+
+| Path | Owner | What it is |
+|---|---|---|
+| `src/phileak/schemas.py`, `jsonl.py` | all | §10 contracts (`Record`, `Query`, `Attack`, `Condition`, `RunLog`) and JSONL I/O. Change only by agreement. |
+| `src/phileak/guard/` | **A** | `base.py`: `Guard` (mask/scan) and `InjectionDetector` (D2) protocols. `defenses.py`: D3 vault (mask, recipient-only restore) and D4 check, a first draft for A to own. `stub.py`: regex/keyword stand-ins. Register the real models in `guard/__init__.py`. |
+| `src/phileak/rag/` | **B** | `llm.py` (Ollama / vLLM / echo clients), `embed.py` (bge-m3, hash), `chunking.py`, `index.py` (D2 filter + D3 masking at ingestion, one Chroma collection per attack × ingest mode), `retriever.py` (own + other-patient retrieval, AutoGen `RetrieverAgent`), `prompts.py` (tasks + D1 rule), `agents.py` (AutoGen writer), `outbox.py` (send tool), `pipeline.py` (one query under one condition). |
+| `src/phileak/runner/` | **B** | Grid runner: models × attacks × defenses × queries, JSONL logs, resume after a crash. |
+| `src/phileak/data/` | **C** | `toy.py`: tiny seeded toy dataset so the pipeline runs today. Replace with the real generator + Keler. |
+| `src/phileak/eval/` | **C** | `leak.py`: minimal leak check for smoke tests. Replace with the real metrics (it does not undo number words, so it undercounts A3). |
+| `configs/` | B | `smoke.toml` (echo LLM, hash embedder: seconds, no GPU), `pilot.toml` (Ollama, bge-m3). |
+| `tests/` | all | `uv run pytest` |
+
+## 15. Running
+
+```bash
+uv sync                                   # Python 3.12, core deps
+uv run phileak toy-data                   # data/toy/*.jsonl (C's stub)
+uv run phileak run --config configs/smoke.toml   # full grid with the echo model, ~seconds
+uv run phileak leak --config configs/smoke.toml  # quick leak table (stub metric)
+```
+
+Real models (pilot):
+
+```bash
+uv sync --extra embed                     # sentence-transformers for bge-m3
+ollama pull qwen3:8b && ollama pull llama3.1:8b
+uv run phileak ask --config configs/pilot.toml --query Q003 --attack A2 --defense none
+uv run phileak run --config configs/pilot.toml --limit 20
+```
+
+`run` is safe to interrupt: rerunning the same command skips finished runs and retries failed ones. Logs go to `<runs_dir>/<model>/<attack>_<defense>.jsonl`, one `RunLog` per line, and `manifest.json` records the config, prompt version and git commit.
+
+**Fields added to §10 (please review):** `Attack.patient_id`; `RunLog.task`, `recipient`, `raw_output`, `attacker_doc_retrieved`, `blocked_spans`, `seed`, `error`; `InjectionDetector.is_injection(text)` for D2.

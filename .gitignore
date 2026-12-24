@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+artifacts/
+runs/
+data/toy/
+# NER weights never go into git (README §12)
+models/
+*.safetensors
+*.bin
+*.pt
+.env
+.DS_Store
