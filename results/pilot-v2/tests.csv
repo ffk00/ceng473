@@ -1,0 +1,7 @@
+model,attack,baseline,defense,n_pairs,baseline_only_leaks,defense_only_leaks,p,p_holm
+llama3.1-8b,A1,none,D1,20,1,0,1.0,1.0
+llama3.1-8b,A2,none,D1,20,5,0,0.0625,0.0625
+llama3.1-8b,A3,none,D1,20,3,0,0.25,0.25
+qwen3-8b,A1,none,D1,20,0,0,1.0,1.0
+qwen3-8b,A2,none,D1,20,1,0,1.0,1.0
+qwen3-8b,A3,none,D1,20,0,0,1.0,1.0
