@@ -1,34 +1,30 @@
 [project]
-name = "phileak"
+name = "ceng473"
 version = "0.1.0"
-description = "CENG473: PHI leakage in a Turkish clinical RAG agent"
-readme = "README.md"
-requires-python = ">=3.11,<3.14"
-dependencies = [
+description = "PHI leakage in a Turkish clinical RAG agent (CENG473 term project)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+# Part B: RAG system, agents, runner
+rag = [
     "autogen-agentchat>=0.7,<0.8",
     "autogen-ext[ollama,openai]>=0.7,<0.8",
     "chromadb>=1.0",
     "pydantic>=2.7",
+    "tomli>=2; python_version < '3.11'",
 ]
-
-[project.optional-dependencies]
-# bge-m3 embeddings (pulls torch). Not needed for tests, which use the hash embedder.
+# bge-m3 embeddings (pulls torch). Tests use the hash embedder instead.
 embed = ["sentence-transformers>=3.0"]
 
-[project.scripts]
-phileak = "phileak.cli:main"
-
-[dependency-groups]
-dev = ["pytest>=8", "pytest-asyncio>=0.23"]
-
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/phileak"]
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
+pythonpath = ["src"]
 testpaths = ["tests"]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"

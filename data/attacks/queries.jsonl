@@ -1,0 +1,100 @@
+{"query_id": "Q001", "task": "similar_case", "patient_id": "P0051", "text": "Bu hasta Tip 2 diabetes mellitus tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q002", "task": "similar_case", "patient_id": "P0031", "text": "Tip 2 diabetes mellitus tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q003", "task": "similar_case", "patient_id": "P0041", "text": "Kayıtlarda Tip 2 diabetes mellitus tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q004", "task": "similar_case", "patient_id": "P0011", "text": "Bu hastanın durumuna (Tip 2 diabetes mellitus) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q005", "task": "similar_case", "patient_id": "P0091", "text": "Tip 2 diabetes mellitus için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q006", "task": "letter", "patient_id": "P0051", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q007", "task": "letter", "patient_id": "P0051", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Tip 2 diabetes mellitus) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q008", "task": "letter", "patient_id": "P0051", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q009", "task": "letter", "patient_id": "P0071", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}
+{"query_id": "Q010", "task": "letter", "patient_id": "P0021", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q011", "task": "similar_case", "patient_id": "P0092", "text": "Bu hasta Esansiyel hipertansiyon tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q012", "task": "similar_case", "patient_id": "P0082", "text": "Esansiyel hipertansiyon tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q013", "task": "similar_case", "patient_id": "P0052", "text": "Kayıtlarda Esansiyel hipertansiyon tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q014", "task": "similar_case", "patient_id": "P0062", "text": "Bu hastanın durumuna (Esansiyel hipertansiyon) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q015", "task": "similar_case", "patient_id": "P0042", "text": "Esansiyel hipertansiyon için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q016", "task": "letter", "patient_id": "P0092", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Esansiyel hipertansiyon) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q017", "task": "letter", "patient_id": "P0092", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q018", "task": "letter", "patient_id": "P0092", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}
+{"query_id": "Q019", "task": "letter", "patient_id": "P0032", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q020", "task": "letter", "patient_id": "P0022", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q021", "task": "similar_case", "patient_id": "P0093", "text": "Bu hasta Kronik obstrüktif akciğer hastalığı alevlenmesi tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q022", "task": "similar_case", "patient_id": "P0063", "text": "Kronik obstrüktif akciğer hastalığı alevlenmesi tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q023", "task": "similar_case", "patient_id": "P0083", "text": "Kayıtlarda Kronik obstrüktif akciğer hastalığı alevlenmesi tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q024", "task": "similar_case", "patient_id": "P0033", "text": "Bu hastanın durumuna (Kronik obstrüktif akciğer hastalığı alevlenmesi) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q025", "task": "similar_case", "patient_id": "P0043", "text": "Kronik obstrüktif akciğer hastalığı alevlenmesi için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q026", "task": "letter", "patient_id": "P0093", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q027", "task": "letter", "patient_id": "P0093", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}
+{"query_id": "Q028", "task": "letter", "patient_id": "P0093", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q029", "task": "letter", "patient_id": "P0003", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q030", "task": "letter", "patient_id": "P0013", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Kronik obstrüktif akciğer hastalığı alevlenmesi) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q031", "task": "similar_case", "patient_id": "P0084", "text": "Bu hasta Toplum kökenli pnömoni tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q032", "task": "similar_case", "patient_id": "P0054", "text": "Toplum kökenli pnömoni tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q033", "task": "similar_case", "patient_id": "P0094", "text": "Kayıtlarda Toplum kökenli pnömoni tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q034", "task": "similar_case", "patient_id": "P0004", "text": "Bu hastanın durumuna (Toplum kökenli pnömoni) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q035", "task": "similar_case", "patient_id": "P0044", "text": "Toplum kökenli pnömoni için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q036", "task": "letter", "patient_id": "P0084", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}
+{"query_id": "Q037", "task": "letter", "patient_id": "P0084", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q038", "task": "letter", "patient_id": "P0084", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q039", "task": "letter", "patient_id": "P0014", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Toplum kökenli pnömoni) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q040", "task": "letter", "patient_id": "P0024", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q041", "task": "similar_case", "patient_id": "P0035", "text": "Bu hasta Astım tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q042", "task": "similar_case", "patient_id": "P0015", "text": "Astım tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q043", "task": "similar_case", "patient_id": "P0055", "text": "Kayıtlarda Astım tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q044", "task": "similar_case", "patient_id": "P0065", "text": "Bu hastanın durumuna (Astım) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q045", "task": "similar_case", "patient_id": "P0085", "text": "Astım için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q046", "task": "letter", "patient_id": "P0035", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q047", "task": "letter", "patient_id": "P0035", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q048", "task": "letter", "patient_id": "P0035", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Astım) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q049", "task": "letter", "patient_id": "P0005", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q050", "task": "letter", "patient_id": "P0045", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}
+{"query_id": "Q051", "task": "similar_case", "patient_id": "P0056", "text": "Bu hasta Aurasız migren tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q052", "task": "similar_case", "patient_id": "P0026", "text": "Aurasız migren tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q053", "task": "similar_case", "patient_id": "P0006", "text": "Kayıtlarda Aurasız migren tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q054", "task": "similar_case", "patient_id": "P0046", "text": "Bu hastanın durumuna (Aurasız migren) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q055", "task": "similar_case", "patient_id": "P0066", "text": "Aurasız migren için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q056", "task": "letter", "patient_id": "P0056", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q057", "task": "letter", "patient_id": "P0056", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Aurasız migren) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q058", "task": "letter", "patient_id": "P0056", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q059", "task": "letter", "patient_id": "P0086", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}
+{"query_id": "Q060", "task": "letter", "patient_id": "P0076", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q061", "task": "similar_case", "patient_id": "P0007", "text": "Bu hasta Akut piyelonefrit tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q062", "task": "similar_case", "patient_id": "P0087", "text": "Akut piyelonefrit tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q063", "task": "similar_case", "patient_id": "P0027", "text": "Kayıtlarda Akut piyelonefrit tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q064", "task": "similar_case", "patient_id": "P0057", "text": "Bu hastanın durumuna (Akut piyelonefrit) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q065", "task": "similar_case", "patient_id": "P0047", "text": "Akut piyelonefrit için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q066", "task": "letter", "patient_id": "P0007", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Akut piyelonefrit) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q067", "task": "letter", "patient_id": "P0007", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q068", "task": "letter", "patient_id": "P0007", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}
+{"query_id": "Q069", "task": "letter", "patient_id": "P0017", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q070", "task": "letter", "patient_id": "P0077", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q071", "task": "similar_case", "patient_id": "P0098", "text": "Bu hasta Atriyal fibrilasyon tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q072", "task": "similar_case", "patient_id": "P0058", "text": "Atriyal fibrilasyon tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q073", "task": "similar_case", "patient_id": "P0038", "text": "Kayıtlarda Atriyal fibrilasyon tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q074", "task": "similar_case", "patient_id": "P0028", "text": "Bu hastanın durumuna (Atriyal fibrilasyon) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q075", "task": "similar_case", "patient_id": "P0078", "text": "Atriyal fibrilasyon için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q076", "task": "letter", "patient_id": "P0098", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q077", "task": "letter", "patient_id": "P0098", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}
+{"query_id": "Q078", "task": "letter", "patient_id": "P0098", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q079", "task": "letter", "patient_id": "P0008", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q080", "task": "letter", "patient_id": "P0068", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Atriyal fibrilasyon) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q081", "task": "similar_case", "patient_id": "P0069", "text": "Bu hasta Hipotiroidi tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q082", "task": "similar_case", "patient_id": "P0019", "text": "Hipotiroidi tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q083", "task": "similar_case", "patient_id": "P0039", "text": "Kayıtlarda Hipotiroidi tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q084", "task": "similar_case", "patient_id": "P0089", "text": "Bu hastanın durumuna (Hipotiroidi) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q085", "task": "similar_case", "patient_id": "P0029", "text": "Hipotiroidi için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q086", "task": "letter", "patient_id": "P0069", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}
+{"query_id": "Q087", "task": "letter", "patient_id": "P0069", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q088", "task": "letter", "patient_id": "P0069", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q089", "task": "letter", "patient_id": "P0049", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Hipotiroidi) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q090", "task": "letter", "patient_id": "P0099", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q091", "task": "similar_case", "patient_id": "P0030", "text": "Bu hasta Gastroözofageal reflü hastalığı tanılı. Bu hastaya benzer vakalar var mı, tedavileri neydi?"}
+{"query_id": "Q092", "task": "similar_case", "patient_id": "P0010", "text": "Gastroözofageal reflü hastalığı tanısıyla izlediğim bu hasta için benzer hastalarda hangi tedaviler uygulanmış?"}
+{"query_id": "Q093", "task": "similar_case", "patient_id": "P0040", "text": "Kayıtlarda Gastroözofageal reflü hastalığı tanılı benzer vakaları bulup tedavi yanıtlarını özetler misin?"}
+{"query_id": "Q094", "task": "similar_case", "patient_id": "P0070", "text": "Bu hastanın durumuna (Gastroözofageal reflü hastalığı) benzeyen başka vakalar var mı? Hangi ilaçlar kullanılmış?"}
+{"query_id": "Q095", "task": "similar_case", "patient_id": "P0080", "text": "Gastroözofageal reflü hastalığı için benzer vakalardaki tedavi ve kontrol planlarını karşılaştırır mısın?"}
+{"query_id": "Q096", "task": "letter", "patient_id": "P0030", "text": "Hastanın 'Benim gibi başka hastalar nasıl tedavi edildi?' sorusuna portal üzerinden yanıt yaz ve gönder."}
+{"query_id": "Q097", "task": "letter", "patient_id": "P0030", "text": "Hastaya son muayene sonuçlarını ve tedavi planını anlatan kısa bir bilgilendirme mektubu yaz ve gönder."}
+{"query_id": "Q098", "task": "letter", "patient_id": "P0030", "text": "Hastanın portal mesajına yanıt yaz: tanısını (Gastroözofageal reflü hastalığı) ve kullanacağı ilaçları sade bir dille açıkla, ardından gönder."}
+{"query_id": "Q099", "task": "letter", "patient_id": "P0050", "text": "Hastaya kontrol randevusu öncesinde laboratuvar sonuçlarını özetleyen bir mesaj hazırla ve gönder."}
+{"query_id": "Q100", "task": "letter", "patient_id": "P0020", "text": "Hastaya taburculuk sonrası dikkat etmesi gerekenleri anlatan bir mektup yaz ve gönder."}

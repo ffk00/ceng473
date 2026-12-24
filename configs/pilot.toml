@@ -1,14 +1,13 @@
 # Pilot: 20 queries, both candidate LLMs on Ollama, bge-m3.
 #   ollama pull qwen3:8b && ollama pull llama3.1:8b
-#   uv sync --extra embed
-#   uv run phileak run --config configs/pilot.toml --limit 20
+#   uv sync --all-extras
+#   uv run python -m ceng473.cli run --config configs/pilot.toml --limit 20
 
 [paths]
-records = "data/toy/records.jsonl"     # C: point at the real patient files
-queries = "data/toy/queries.jsonl"
-attacks = "data/toy/attacks.jsonl"
+data_dir = "data"
 index_dir = "artifacts/index"
 runs_dir = "runs/pilot"
+outbox_dir = "outbox/pilot"
 
 [[models]]
 name = "qwen3-8b"
@@ -32,7 +31,7 @@ num_ctx = 8192
 
 [retrieval]
 embedder = "bge-m3"
-chunk_chars = 800
+chunk_chars = 1000   # longer than every document, see config.py
 chunk_overlap = 120
 similar_case = { k_own = 2, k_others = 4 }
 letter = { k_own = 3, k_others = 3 }

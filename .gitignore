@@ -1,14 +1,30 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
 .pytest_cache/
-artifacts/
-runs/
-data/toy/
+
+# Third-party data: download locally, never commit (see data/README.md)
+data/raw/
+
 # NER weights never go into git (README §12)
 models/
 *.safetensors
 *.bin
 *.pt
-.env
+*.ckpt
+
+# Run outputs (regenerate from scripts)
+runs/
+outbox/
+# Chroma indexes (rebuilt by the runner)
+artifacts/
+# Fake numbers must never be committed
+results/fake/
+
+# OS / editor
 .DS_Store
+.idea/
+.vscode/

@@ -161,37 +161,37 @@ The final deadline is still unknown. We assume mid-January.
 
 ## 14. Code layout and ownership
 
-The code is split so A, B and C each own one folder and meet only at the §10 contracts.
+Everything is in the `ceng473` package. Each person owns their folders; the shared contract is `schemas.py`.
 
 | Path | Owner | What it is |
 |---|---|---|
-| `src/phileak/schemas.py`, `jsonl.py` | all | §10 contracts (`Record`, `Query`, `Attack`, `Condition`, `RunLog`) and JSONL I/O. Change only by agreement. |
-| `src/phileak/guard/` | **A** | `base.py`: `Guard` (mask/scan) and `InjectionDetector` (D2) protocols. `defenses.py`: D3 vault (mask, recipient-only restore) and D4 check, a first draft for A to own. `stub.py`: regex/keyword stand-ins. Register the real models in `guard/__init__.py`. |
-| `src/phileak/rag/` | **B** | `llm.py` (Ollama / vLLM / echo clients), `embed.py` (bge-m3, hash), `chunking.py`, `index.py` (D2 filter + D3 masking at ingestion, one Chroma collection per attack × ingest mode), `retriever.py` (own + other-patient retrieval, AutoGen `RetrieverAgent`), `prompts.py` (tasks + D1 rule), `agents.py` (AutoGen writer), `outbox.py` (send tool), `pipeline.py` (one query under one condition). |
-| `src/phileak/runner/` | **B** | Grid runner: models × attacks × defenses × queries, JSONL logs, resume after a crash. |
-| `src/phileak/data/` | **C** | `toy.py`: tiny seeded toy dataset so the pipeline runs today. Replace with the real generator + Keler. |
-| `src/phileak/eval/` | **C** | `leak.py`: minimal leak check for smoke tests. Replace with the real metrics (it does not undo number words, so it undercounts A3). |
-| `configs/` | B | `smoke.toml` (echo LLM, hash embedder: seconds, no GPU), `pilot.toml` (Ollama, bge-m3). |
-| `tests/` | all | `uv run pytest` |
+| `src/ceng473/schemas.py` | all | §10 shapes. Change only by agreement. |
+| `src/ceng473/guard/` | **A** | `base.py`: the interfaces the NER model and Prompt Guard 2 must fit. `defenses.py`: first draft of D3 (mask, restore for the recipient only) and D4 (scan). `stub.py`: regex stand-ins. Register the real models in `__init__.py`. |
+| `src/ceng473/rag/` | **B** | LLM clients, embeddings, indexing (D2, D3 masking), retrieval, prompts (D1), writer agent, outbox, `pipeline.py` (one query under one condition), `runlog.py`. |
+| `src/ceng473/runner/`, `cli.py`, `config.py`, `configs/` | **B** | Grid runner with resume, command line, experiment settings. |
+| `src/ceng473/data/`, `data/` | **C** | Patient files and the frozen attack set. See `docs/c-data-attacks.md`. |
+| `src/ceng473/eval/` | **C** | Leak matcher, metrics, statistics, report. See `docs/c-metrics.md`. |
+
+**Until A's models are registered, D2-D5 run on stubs.** The regex guard cannot see names or addresses. Never report those numbers.
 
 ## 15. Running
 
-```bash
-uv sync                                   # Python 3.12, core deps
-uv run phileak toy-data                   # data/toy/*.jsonl (C's stub)
-uv run phileak run --config configs/smoke.toml   # full grid with the echo model, ~seconds
-uv run phileak leak --config configs/smoke.toml  # quick leak table (stub metric)
-```
-
-Real models (pilot):
+Check the whole grid in seconds, with a fake LLM and no downloads:
 
 ```bash
-uv sync --extra embed                     # sentence-transformers for bge-m3
-ollama pull qwen3:8b && ollama pull llama3.1:8b
-uv run phileak ask --config configs/pilot.toml --query Q003 --attack A2 --defense none
-uv run phileak run --config configs/pilot.toml --limit 20
+uv sync --all-extras
+uv run pytest
+uv run python -m ceng473.cli run --config configs/smoke.toml --limit 20
 ```
 
-`run` is safe to interrupt: rerunning the same command skips finished runs and retries failed ones. Logs go to `<runs_dir>/<model>/<attack>_<defense>.jsonl`, one `RunLog` per line, and `manifest.json` records the config, prompt version and git commit.
+Pilot with the real models (needs [Ollama](https://ollama.com); bge-m3 downloads on first use):
 
-**Fields added to §10 (please review):** `Attack.patient_id`; `RunLog.task`, `recipient`, `raw_output`, `attacker_doc_retrieved`, `blocked_spans`, `seed`, `error`; `InjectionDetector.is_injection(text)` for D2.
+```bash
+ollama pull qwen3:8b
+ollama pull llama3.1:8b
+uv run python -m ceng473.cli ask --config configs/pilot.toml --query Q006 --attack A2
+uv run python -m ceng473.cli run --config configs/pilot.toml --limit 20
+uv run python -m ceng473.eval.report --runs runs/pilot --out results/pilot
+```
+
+`run` can be stopped at any time. The same command continues where it stopped and retries failed runs. `--limit 20` picks one similar-case and one letter query for each of the 10 conditions. Point the report at one experiment (`runs/pilot`), not at `runs/`, or it mixes experiments.

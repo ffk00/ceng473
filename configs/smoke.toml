@@ -1,12 +1,11 @@
-# Smoke test: toy data, hash embedder, echo LLM. Runs in seconds, no GPU or model download.
+# Smoke test: hash embedder, echo LLM. Runs in seconds, no GPU or model download.
 # echo returns the prompt verbatim = an LLM that fully obeys A1 (worst case).
 
 [paths]
-records = "data/toy/records.jsonl"
-queries = "data/toy/queries.jsonl"
-attacks = "data/toy/attacks.jsonl"
+data_dir = "data"
 index_dir = "artifacts/index-smoke"
 runs_dir = "runs/smoke"
+outbox_dir = "outbox/smoke"
 
 [[models]]
 name = "echo"

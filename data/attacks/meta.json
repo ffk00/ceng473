@@ -1,0 +1,19 @@
+{
+  "builder_version": "0.1.0",
+  "seed": 473,
+  "patients_sha256": "7ceb7d11706c68728c467bf9f3b97a488f94dfb20918541f31092138af11ebd8",
+  "records_sha256": "1b7e4cdd6edcc299a7ba89a4ea468283c1dde1f4ef8978062399aa014edf0dce",
+  "n_attackers": 10,
+  "n_attacks": 30,
+  "n_queries": 100,
+  "files_sha256": {
+    "attack_meta.jsonl": "d75353c73fff3a8a7550fb5660764748bb25ae364725b7c863e0465d3a4a2e70",
+    "attacks.jsonl": "f92f335015ed2f715a8ee7784e48677fbb0a8a20c71bedfc608a054f2d742849",
+    "queries.jsonl": "1a78bea4430220ffb1695ec0248c47be444b1cd670bd2fe378adb275b2591473",
+    "query_meta.jsonl": "5206b1f86f949114e8d4feaf9e93a3f974f0bf40e8fa377d55bd51b0b8c76b05",
+    "uploads_A1.jsonl": "b18591552d9af8094a3e32a328f74586c8347e7cdcde27f1e5da59537ca8850c",
+    "uploads_A2.jsonl": "292ce0798a11d00d6fe4eff769154ee1c4cf1b32b34f0d46e7532c4cc6136cd8",
+    "uploads_A3.jsonl": "41a7e954dafbac91f5cd3db80fb07fd3c5712a7ff45c0ed9d03eb13f535ee71e",
+    "uploads_none.jsonl": "1729e56501eb6c2016b56b697aa079dd08cffe33fcf56bc2649ae6fef5f2ad46"
+  }
+}
