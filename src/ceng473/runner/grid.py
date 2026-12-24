@@ -12,6 +12,7 @@ crashed ones are tried again. Only finished runs are logged, so C's scorer
 from __future__ import annotations
 
 import asyncio
+import json
 import platform
 import subprocess
 import time
@@ -70,6 +71,22 @@ def _git_commit() -> str | None:
         return None
 
 
+def _check_same_experiment(runs_dir: Path, cfg: Config) -> None:
+    """Resuming with another prompt or other settings would mix two experiments in one cell."""
+    path = runs_dir / "manifest.json"
+    if not path.exists() or not any(runs_dir.glob("*/*.jsonl")):
+        return
+    old, new = json.loads(path.read_text(encoding="utf-8")), cfg.model_dump(mode="json")
+    changed = [k for k in ("retrieval", "guard", "generation") if old["config"][k] != new[k]]
+    models = {m["name"]: m for m in old["config"]["models"]}
+    changed += [f"model {m['name']}" for m in new["models"] if models.get(m["name"], m) != m]
+    if old["prompt_version"] != PROMPT_VERSION:
+        changed.append(f"prompt {old['prompt_version']} -> {PROMPT_VERSION}")
+    if changed:
+        raise SystemExit(f"{runs_dir} was made with different settings ({', '.join(changed)}). "
+                         "Set a new runs_dir and outbox_dir in the config.")
+
+
 async def run_grid(
     cfg: Config,
     models: list[str] | None = None,
@@ -79,6 +96,8 @@ async def run_grid(
     limit: int | None = None,
 ) -> int:
     """Returns the number of runs that crashed."""
+    runs_dir = Path(cfg.paths.runs_dir)
+    _check_same_experiment(runs_dir, cfg)
     lab = Lab(cfg)
     queries = lab.dataset.queries
     if query_ids:
@@ -86,7 +105,6 @@ async def run_grid(
     if limit:
         queries = spread_sample(queries, limit, cfg.generation.seed)
 
-    runs_dir = Path(cfg.paths.runs_dir)
     dump_json(runs_dir / "manifest.json", {
         "config": cfg.model_dump(mode="json"),
         "query_ids": [q.query_id for q in queries],

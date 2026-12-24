@@ -141,3 +141,12 @@ def test_ollama_client_sends_think_and_options(monkeypatch: pytest.MonkeyPatch) 
     assert asyncio.run(write(client, "sys", "user")).text == "ok"
     assert seen["think"] is False
     assert seen["options"]["temperature"] == 0 and seen["options"]["num_ctx"] == 8192
+
+
+def test_resume_refuses_other_settings(cfg: Config) -> None:
+    grid = dict(attacks=["none"], defenses=["none"], limit=2)
+    asyncio.run(run_grid(cfg, **grid))
+    asyncio.run(run_grid(cfg, **grid))  # same settings: fine
+    cfg.generation.max_tokens += 1
+    with pytest.raises(SystemExit, match="generation"):
+        asyncio.run(run_grid(cfg, **grid))
