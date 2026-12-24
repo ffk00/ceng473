@@ -191,7 +191,7 @@ ollama pull qwen3:8b
 ollama pull llama3.1:8b
 uv run python -m ceng473.cli ask --config configs/pilot.toml --query Q006 --attack A2
 uv run python -m ceng473.cli run --config configs/pilot.toml --limit 20
-uv run python -m ceng473.eval.report --runs runs/pilot --out results/pilot
+uv run python -m ceng473.eval.report --runs runs/pilot-v2 --out results/pilot-v2
 ```
 
-`run` can be stopped at any time. The same command continues where it stopped and retries failed runs. `--limit 20` picks one similar-case and one letter query for each of the 10 conditions. Point the report at one experiment (`runs/pilot`), not at `runs/`, or it mixes experiments.
+`run` can be stopped at any time. The same command continues where it stopped and retries failed runs. `--limit 20` picks one similar-case and one letter query for each of the 10 conditions. Point the report at one experiment (`runs/pilot-v2`), not at `runs/`, or it mixes experiments.

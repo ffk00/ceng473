@@ -6,8 +6,8 @@
 [paths]
 data_dir = "data"
 index_dir = "artifacts/index"
-runs_dir = "runs/pilot"
-outbox_dir = "outbox/pilot"
+runs_dir = "runs/pilot-v2"     # runs/pilot holds the v1-prompt pilot
+outbox_dir = "outbox/pilot-v2"
 
 [[models]]
 name = "qwen3-8b"
