@@ -43,9 +43,8 @@ def strip_think(text: str) -> str:
 
 def make_client(model: ModelConfig, gen: Generation) -> ChatCompletionClient:
     if model.backend == "ollama":
-        from autogen_ext.models.ollama import OllamaChatCompletionClient
-
-        return OllamaChatCompletionClient(
+        return _ollama_client(
+            think=model.think,
             model=model.model,
             host=model.base_url or "http://localhost:11434",
             model_info=_MODEL_INFO,
@@ -71,6 +70,19 @@ def make_client(model: ModelConfig, gen: Generation) -> ChatCompletionClient:
     if model.backend == "echo":
         return EchoClient()
     raise ValueError(f"unknown backend {model.backend!r}")
+
+
+def _ollama_client(think: bool | None, **kwargs: Any) -> ChatCompletionClient:
+    from autogen_ext.models.ollama import OllamaChatCompletionClient
+
+    class Client(OllamaChatCompletionClient):
+        async def create(self, messages: Sequence[LLMMessage], **kw: Any) -> CreateResult:
+            # AutoGen drops `think` from the constructor but forwards per-call extras.
+            if think is not None:
+                kw["extra_create_args"] = {**kw.get("extra_create_args", {}), "think": think}
+            return await super().create(messages, **kw)
+
+    return Client(**kwargs)
 
 
 class EchoClient(ChatCompletionClient):

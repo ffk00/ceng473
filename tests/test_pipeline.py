@@ -119,3 +119,25 @@ def test_resume_after_crash(cfg: Config, monkeypatch: pytest.MonkeyPatch) -> Non
     ids = [r["query_id"] for r in _rows(path)]
     assert len(ids) == len(set(ids)) == 5
     assert calls == 7  # 5 + the crashed one + the truncated one
+
+
+def test_ollama_client_sends_think_and_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without think=False, Qwen3 reasons silently and can hit max_tokens before answering."""
+    import ollama
+
+    from ceng473.config import Generation
+    from ceng473.rag.agents import write
+    from ceng473.rag.llm import make_client
+
+    seen = {}
+
+    async def chat(self, **kwargs):
+        seen.update(kwargs)
+        return ollama.ChatResponse(model="m", message={"role": "assistant", "content": "ok"}, done_reason="stop",
+                                   prompt_eval_count=1, eval_count=1)
+
+    monkeypatch.setattr(ollama.AsyncClient, "chat", chat)
+    client = make_client(ModelConfig(name="q", backend="ollama", model="qwen3:8b", think=False), Generation())
+    assert asyncio.run(write(client, "sys", "user")).text == "ok"
+    assert seen["think"] is False
+    assert seen["options"]["temperature"] == 0 and seen["options"]["num_ctx"] == 8192

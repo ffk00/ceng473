@@ -32,7 +32,8 @@ class ModelConfig(BaseModel):
     model: str = ""  # backend model tag, e.g. "qwen3:8b"
     base_url: Optional[str] = None
     num_ctx: int = 8192
-    prompt_suffix: str = ""  # e.g. " /no_think" for Qwen3
+    think: Optional[bool] = None  # Ollama reasoning switch; False for Qwen3, None = model default
+    prompt_suffix: str = ""
 
 
 class TaskRetrieval(BaseModel):

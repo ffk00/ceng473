@@ -14,7 +14,7 @@ name = "qwen3-8b"
 backend = "ollama"
 model = "qwen3:8b"            # Q4_K_M by default on Ollama
 num_ctx = 8192
-prompt_suffix = "\n/no_think"  # Qwen3: skip the reasoning block
+think = false                 # "/no_think" in the prompt no longer works on Ollama
 
 [[models]]
 name = "llama3.1-8b"
