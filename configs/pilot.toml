@@ -43,7 +43,7 @@ injection = "stub"  # A: switch to Prompt Guard 2
 [generation]
 temperature = 0.0
 seed = 473
-max_tokens = 768
+max_tokens = 1536   # 768 cut off similar-case answers in the first pilot runs
 
 [grid]
 attacks = ["none", "A1", "A2", "A3"]

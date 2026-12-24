@@ -62,7 +62,7 @@ class GuardConfig(BaseModel):
 class Generation(BaseModel):
     temperature: float = 0.0
     seed: int = 473
-    max_tokens: int = 768
+    max_tokens: int = 1536
 
 
 class Grid(BaseModel):
