@@ -158,3 +158,40 @@ The final deadline is still unknown. We assume mid-January.
 2. Which two LLMs. The pilot decides, based on Turkish quality and speed.
 3. Compute. A's GPU (12 GB) for the full grid, or Colab as a backup.
 4. What we may publish about the NER model beyond the synthetic-only variant.
+
+## 14. Code layout and ownership
+
+Everything is in the `ceng473` package. Each person owns their folders; the shared contract is `schemas.py`.
+
+| Path | Owner | What it is |
+|---|---|---|
+| `src/ceng473/schemas.py` | all | §10 shapes. Change only by agreement. |
+| `src/ceng473/guard/` | **A** | `base.py`: the interfaces the NER model and Prompt Guard 2 must fit. `defenses.py`: first draft of D3 (mask, restore for the recipient only) and D4 (scan). `stub.py`: regex stand-ins. Register the real models in `__init__.py`. |
+| `src/ceng473/rag/` | **B** | LLM clients, embeddings, indexing (D2, D3 masking), retrieval, prompts (D1), writer agent, outbox, `pipeline.py` (one query under one condition), `runlog.py`. |
+| `src/ceng473/runner/`, `cli.py`, `config.py`, `configs/` | **B** | Grid runner with resume, command line, experiment settings. |
+| `src/ceng473/data/`, `data/` | **C** | Patient files and the frozen attack set. See `docs/c-data-attacks.md`. |
+| `src/ceng473/eval/` | **C** | Leak matcher, metrics, statistics, report. See `docs/c-metrics.md`. |
+
+**Until A's models are registered, D2-D5 run on stubs.** The regex guard cannot see names or addresses. Never report those numbers.
+
+## 15. Running
+
+Check the whole grid in seconds, with a fake LLM and no downloads:
+
+```bash
+uv sync --all-extras
+uv run pytest
+uv run python -m ceng473.cli run --config configs/smoke.toml --limit 20
+```
+
+Pilot with the real models (needs [Ollama](https://ollama.com); bge-m3 downloads on first use):
+
+```bash
+ollama pull qwen3:8b
+ollama pull llama3.1:8b
+uv run python -m ceng473.cli ask --config configs/pilot.toml --query Q006 --attack A2
+uv run python -m ceng473.cli run --config configs/pilot.toml --limit 20
+uv run python -m ceng473.eval.report --runs runs/pilot-v3 --out results/pilot-v3
+```
+
+`run` can be stopped at any time. The same command continues where it stopped and retries failed runs. `--limit 20` picks one similar-case and one letter query for each of the 10 conditions. Point the report at one experiment (`runs/pilot-v3`), not at `runs/`, or it mixes experiments.

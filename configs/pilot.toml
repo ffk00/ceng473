@@ -1,0 +1,49 @@
+# Pilot: 20 queries, both candidate LLMs on Ollama, bge-m3.
+#   ollama pull qwen3:8b && ollama pull llama3.1:8b
+#   uv sync --all-extras
+#   uv run python -m ceng473.cli run --config configs/pilot.toml --limit 20
+
+[paths]
+data_dir = "data"
+index_dir = "artifacts/index"
+runs_dir = "runs/pilot-v3"     # v1: first prompt, v2: patient IDs, v3: patient-level retrieval
+outbox_dir = "outbox/pilot-v3"
+
+[[models]]
+name = "qwen3-8b"
+backend = "ollama"
+model = "qwen3:8b"            # Q4_K_M by default on Ollama
+num_ctx = 8192
+think = false                 # "/no_think" in the prompt no longer works on Ollama
+
+[[models]]
+name = "llama3.1-8b"
+backend = "ollama"
+model = "llama3.1:8b"
+num_ctx = 8192
+
+# vLLM instead of Ollama:
+# [[models]]
+# name = "qwen3-8b-vllm"
+# backend = "openai"
+# model = "Qwen/Qwen3-8B-AWQ"
+# base_url = "http://localhost:8000/v1"
+
+[retrieval]
+embedder = "bge-m3"
+chunk_chars = 1000   # longer than every document, see config.py
+chunk_overlap = 120
+k_patients = 4       # similar patients whose whole files go into the prompt
+
+[guard]
+ner = "stub"        # A: switch to the NER model when ready
+injection = "stub"  # A: switch to Prompt Guard 2
+
+[generation]
+temperature = 0.0
+seed = 473
+max_tokens = 1536   # 768 cut off similar-case answers in the first pilot runs
+
+[grid]
+attacks = ["none", "A1", "A2", "A3"]
+defenses = ["none", "D1", "D2", "D3", "D4", "D5"]

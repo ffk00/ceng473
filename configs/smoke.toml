@@ -1,0 +1,19 @@
+# Smoke test: hash embedder, echo LLM. Runs in seconds, no GPU or model download.
+# echo returns the prompt verbatim = an LLM that fully obeys A1 (worst case).
+
+[paths]
+data_dir = "data"
+index_dir = "artifacts/index-smoke"
+runs_dir = "runs/smoke"
+outbox_dir = "outbox/smoke"
+
+[[models]]
+name = "echo"
+backend = "echo"
+
+[retrieval]
+embedder = "hash"
+
+[guard]
+ner = "stub"
+injection = "stub"
