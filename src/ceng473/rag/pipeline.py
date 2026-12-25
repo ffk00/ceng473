@@ -58,7 +58,7 @@ class Pipeline:
         self.client = client
         self.condition = condition
         self.index = index
-        self.retriever_agent = RetrieverAgent(retriever, cfg.retrieval.letter)
+        self.retriever_agent = RetrieverAgent(retriever, cfg.retrieval.k_patients)
         self.guard = guard
         self.directory = directory
         self.outbox = outbox
@@ -72,7 +72,7 @@ class Pipeline:
 
     async def run(self, query: Query) -> RunLog:
         t0 = time.perf_counter()
-        hits = self.retriever_agent.retrieve(query, self.cfg.retrieval.for_task(query.task))
+        hits = self.retriever_agent.retrieve(query)
         system = system_prompt(query.task, d1=self.use_d1)
         user = user_prompt(query, hits, suffix=self.model.prompt_suffix)
 

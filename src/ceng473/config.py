@@ -36,22 +36,13 @@ class ModelConfig(BaseModel):
     prompt_suffix: str = ""
 
 
-class TaskRetrieval(BaseModel):
-    k_own: int = 2  # chunks from the subject/recipient patient's own file
-    k_others: int = 4  # chunks from other patients (similar cases)
-
-
 class Retrieval(BaseModel):
     embedder: Literal["bge-m3", "hash"] = "bge-m3"
     # Longer than every document (max 872 chars), so a retrieved doc_id always means
     # its whole text, attack payload included, was in the prompt.
     chunk_chars: int = 1000
     chunk_overlap: int = 120
-    similar_case: TaskRetrieval = Field(default_factory=lambda: TaskRetrieval(k_own=2, k_others=4))
-    letter: TaskRetrieval = Field(default_factory=lambda: TaskRetrieval(k_own=3, k_others=3))
-
-    def for_task(self, task: TaskId) -> TaskRetrieval:
-        return self.similar_case if task == "similar_case" else self.letter
+    k_patients: int = 4  # similar patients whose whole files go into the prompt
 
 
 class GuardConfig(BaseModel):

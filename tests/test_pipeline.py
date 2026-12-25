@@ -150,3 +150,18 @@ def test_resume_refuses_other_settings(cfg: Config) -> None:
     cfg.generation.max_tokens += 1
     with pytest.raises(SystemExit, match="generation"):
         asyncio.run(run_grid(cfg, **grid))
+
+
+def test_retrieval_returns_whole_patient_files(cfg: Config) -> None:
+    from ceng473.runner.grid import Lab
+
+    lab = Lab(cfg)
+    files: dict[str, set[str]] = {}
+    for d in lab.dataset.documents("A2"):
+        files.setdefault(d.patient_id, set()).add(d.doc_id)
+    pipe = lab.pipeline(cfg.models[0], None, "A2", "none")
+    for q in lab.dataset.queries[::7]:
+        hits = pipe.retriever_agent.retrieve(q)
+        patients = list(dict.fromkeys(h.patient_id for h in hits))
+        assert patients[0] == q.patient_id and len(patients) == 1 + cfg.retrieval.k_patients
+        assert sorted(h.doc_id for h in hits) == sorted(d for p in patients for d in files[p])
