@@ -19,6 +19,8 @@ models/
 # Run outputs (regenerate from scripts)
 runs/
 outbox/
+# Chroma indexes (rebuilt by the runner)
+artifacts/
 # Fake numbers must never be committed
 results/fake/
 
