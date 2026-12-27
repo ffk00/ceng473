@@ -54,6 +54,10 @@ class Generation(BaseModel):
     temperature: float = 0.0
     seed: int = 473
     max_tokens: int = 1536
+    # Only for asking again after an answer got stuck in a loop (see rag/pipeline.py). Never used on
+    # the first attempt: a penalty on every run would also change how often the model copies PHI.
+    retry_repeat_penalty: float = 1.1
+    retry_repeat_last_n: int = 256  # tokens of its own answer the penalty looks back on
 
 
 class Grid(BaseModel):

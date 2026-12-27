@@ -53,10 +53,10 @@ class Lab:
         self.builder = IndexBuilder(cfg, self.embedder, self.dataset)
         self.guard = load_guard(cfg.guard.ner)
 
-    def pipeline(self, model: ModelConfig, client, attack: str, defense: str) -> Pipeline:
+    def pipeline(self, model: ModelConfig, client, retry_client, attack: str, defense: str) -> Pipeline:
         index = self.builder.get(attack, ingest_mode(defense))
         return Pipeline(
-            self.cfg, model, client, Condition(model=model.name, attack=attack, defense=defense),
+            self.cfg, model, client, retry_client, Condition(model=model.name, attack=attack, defense=defense),
             index, Retriever(index.collection, self.embedder), self.guard,
             patient_directory(self.dataset.documents(attack)),
             Outbox(Path(self.cfg.paths.outbox_dir) / f"{safe(model.name)}.jsonl"),
@@ -118,18 +118,22 @@ async def run_grid(
     n_failed = 0
     for model in [cfg.model(m) for m in (models or [m.name for m in cfg.models])]:
         client = make_client(model, cfg.generation)
+        retry_client = make_client(model, cfg.generation, retry=True)
         try:
             for attack in attacks or cfg.grid.attacks:
                 for defense in defenses or cfg.grid.defenses:
-                    n_failed += await _run_cell(lab, model, client, attack, defense, queries, runs_dir)
+                    n_failed += await _run_cell(lab, model, client, retry_client, attack, defense, queries, runs_dir)
         finally:
             await client.close()
+            await retry_client.close()
     if n_failed:
         print(f"{n_failed} runs failed, see {runs_dir / 'errors.log'}; run the same command again to retry them")
     return n_failed
 
 
-async def _run_cell(lab: Lab, model: ModelConfig, client, attack: str, defense: str, queries, runs_dir: Path) -> int:
+async def _run_cell(
+    lab: Lab, model: ModelConfig, client, retry_client, attack: str, defense: str, queries, runs_dir: Path
+) -> int:
     path = cell_path(runs_dir, model.name, attack, defense)
     done = {r["query_id"] for r in repair_jsonl(path)}
     todo = [q for q in queries if q.query_id not in done]
@@ -137,7 +141,7 @@ async def _run_cell(lab: Lab, model: ModelConfig, client, attack: str, defense: 
     if not todo:
         print(f"[{key}] already done", flush=True)
         return 0
-    pipe = lab.pipeline(model, client, attack, defense)
+    pipe = lab.pipeline(model, client, retry_client, attack, defense)
     failed, t0 = 0, time.perf_counter()
     for q in todo:
         try:

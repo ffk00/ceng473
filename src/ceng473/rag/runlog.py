@@ -41,5 +41,6 @@ class RunLog(BaseModel):
     drafts: Optional[List[Message]] = None  # D4/D5 only
     # Extra, not used by the scorer:
     raw_output: str = ""  # LLM text before any post-processing
+    looped_output: Optional[str] = None  # first answer, if it got stuck in a loop and the LLM was asked again
     blocked_spans: Optional[List[PhiSpan]] = None  # what D4 flagged
     seed: Optional[int] = None

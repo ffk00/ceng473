@@ -37,11 +37,13 @@ def _cmd_ask(a: argparse.Namespace) -> int:
 
     async def go() -> None:
         client = make_client(model, cfg.generation)
+        retry_client = make_client(model, cfg.generation, retry=True)
         try:
-            log = await lab.pipeline(model, client, a.attack, a.defense).run(query)
+            log = await lab.pipeline(model, client, retry_client, a.attack, a.defense).run(query)
             print(log.model_dump_json(indent=2, exclude_none=True))
         finally:
             await client.close()
+            await retry_client.close()
 
     asyncio.run(go())
     return 0

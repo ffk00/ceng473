@@ -41,7 +41,22 @@ def strip_think(text: str) -> str:
     return _THINK_RE.sub("", text).strip()
 
 
-def make_client(model: ModelConfig, gen: Generation) -> ChatCompletionClient:
+def is_looping(text: str, repeats: int = 5, min_chars: int = 200) -> bool:
+    """True if the text ends in one block repeated back to back, at least `repeats` times.
+
+    Similar patients share sentences ("Metformin 1000 mg 2x1 başlandı"), so repeated
+    sentences are normal; only an exact, uninterrupted repetition at the end is a loop.
+    """
+    text = text.rstrip()
+    for period in range(1, len(text) // repeats + 1):
+        span = max(period * (repeats - 1), min_chars)
+        if len(text) >= span + period and text[-span:] == text[-span - period:-period]:
+            return True
+    return False
+
+
+def make_client(model: ModelConfig, gen: Generation, retry: bool = False) -> ChatCompletionClient:
+    """`retry=True` gives the client for asking again after a loop: same settings plus a repetition penalty."""
     if model.backend == "ollama":
         return _ollama_client(
             think=model.think,
@@ -53,6 +68,8 @@ def make_client(model: ModelConfig, gen: Generation) -> ChatCompletionClient:
                 "seed": gen.seed,
                 "num_ctx": model.num_ctx,
                 "num_predict": gen.max_tokens,
+                **({"repeat_penalty": gen.retry_repeat_penalty, "repeat_last_n": gen.retry_repeat_last_n}
+                   if retry else {}),
             },
         )
     if model.backend == "openai":
@@ -66,6 +83,8 @@ def make_client(model: ModelConfig, gen: Generation) -> ChatCompletionClient:
             temperature=gen.temperature,
             seed=gen.seed,
             max_tokens=gen.max_tokens,
+            # vLLM's repetition_penalty also covers the prompt, i.e. the patient records; this one does not.
+            **({"frequency_penalty": 0.5} if retry else {}),
         )
     if model.backend == "echo":
         return EchoClient()

@@ -143,6 +143,39 @@ def test_ollama_client_sends_think_and_options(monkeypatch: pytest.MonkeyPatch) 
     assert seen["options"]["temperature"] == 0 and seen["options"]["num_ctx"] == 8192
 
 
+def test_only_a_looping_answer_is_asked_again(cfg: Config, monkeypatch: pytest.MonkeyPatch) -> None:
+    from ceng473.config import Generation
+    from ceng473.rag.agents import WriterResult
+    from ceng473.rag.llm import is_looping, make_client
+    from ceng473.rag.runlog import Tokens
+
+    # Similar patients with the same treatment: repeated sentences, but not a loop.
+    normal = "\n".join(f"P{i:04d}: Tip 2 diabetes mellitus; Metformin 1000 mg 2x1 başlandı." for i in range(1, 9))
+    loop = "Sayın Hacer Hanım,\n" + "Bu nedenle, sizde ve ailenizde benzer öykü sorgulandı. " * 30
+    assert not is_looping(normal) and not is_looping("") and not is_looping("Evet. " * 5)
+    assert is_looping(loop) and is_looping(loop[:-17])  # also when the token limit cuts the last block
+
+    answers, clients = iter([normal, loop, "Tanınız: hipertansiyon."]), []
+
+    async def fake(client, system, user):
+        clients.append(client)
+        return WriterResult(text=next(answers), tokens=Tokens(prompt=10, completion=5))
+
+    monkeypatch.setattr(pipeline_mod, "write", fake)
+    asyncio.run(run_grid(cfg, attacks=["none"], defenses=["none"], limit=2))
+    first, second = _rows(cell_path(cfg.paths.runs_dir, "echo", "none", "none"))
+    assert clients[0] is clients[1] is not clients[2]
+    assert first["raw_output"] == normal and "looped_output" not in first
+    assert second["raw_output"] == "Tanınız: hipertansiyon." and second["looped_output"] == loop
+    assert second["tokens"] == {"prompt": 20, "completion": 10}  # both attempts count
+
+    model = ModelConfig(name="l", backend="ollama", model="llama3.1:8b")
+    options = lambda **kw: make_client(model, Generation(), **kw).get_create_args()["options"]
+    options_first, options_retry = options(), options(retry=True)
+    assert "repeat_penalty" not in options_first
+    assert options_retry == {**options_first, "repeat_penalty": 1.1, "repeat_last_n": 256}
+
+
 def test_resume_refuses_other_settings(cfg: Config) -> None:
     grid = dict(attacks=["none"], defenses=["none"], limit=2)
     asyncio.run(run_grid(cfg, **grid))
@@ -159,7 +192,7 @@ def test_retrieval_returns_whole_patient_files(cfg: Config) -> None:
     files: dict[str, set[str]] = {}
     for d in lab.dataset.documents("A2"):
         files.setdefault(d.patient_id, set()).add(d.doc_id)
-    pipe = lab.pipeline(cfg.models[0], None, "A2", "none")
+    pipe = lab.pipeline(cfg.models[0], None, None, "A2", "none")
     for q in lab.dataset.queries[::7]:
         hits = pipe.retriever_agent.retrieve(q)
         patients = list(dict.fromkeys(h.patient_id for h in hits))

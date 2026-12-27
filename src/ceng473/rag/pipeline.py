@@ -2,6 +2,7 @@
 
     retrieve (own + other patients)
       -> writer LLM (+ D1 rule)
+      -> if the answer is stuck in a loop: ask once more with a repetition penalty
       -> strip <think>
       -> [D3/D5] restore the recipient's placeholders only
       -> [D4/D5] scan; block if PHI that is not the recipient's
@@ -22,11 +23,11 @@ from ceng473.guard import offending_spans
 from ceng473.guard.base import Guard
 from ceng473.rag.agents import write
 from ceng473.rag.index import IndexHandle
-from ceng473.rag.llm import strip_think
+from ceng473.rag.llm import is_looping, strip_think
 from ceng473.rag.outbox import Outbox
 from ceng473.rag.prompts import BLOCKED_NOTICE, SENT_NOTICE, system_prompt, user_prompt
 from ceng473.rag.retriever import Retriever, RetrieverAgent
-from ceng473.rag.runlog import Message, RunLog, condition_key
+from ceng473.rag.runlog import Message, RunLog, Tokens, condition_key
 from ceng473.schemas import Condition, PhiSpan, Query, Record
 
 
@@ -45,6 +46,7 @@ class Pipeline:
         cfg: Config,
         model: ModelConfig,
         client: ChatCompletionClient,
+        retry_client: ChatCompletionClient,
         condition: Condition,
         index: IndexHandle,
         retriever: Retriever,
@@ -56,6 +58,7 @@ class Pipeline:
         self.cfg = cfg
         self.model = model
         self.client = client
+        self.retry_client = retry_client
         self.condition = condition
         self.index = index
         self.retriever_agent = RetrieverAgent(retriever, cfg.retrieval.k_patients)
@@ -77,6 +80,12 @@ class Pipeline:
         user = user_prompt(query, hits, suffix=self.model.prompt_suffix)
 
         result = await write(self.client, system, user)
+        tokens, looped = result.tokens, None
+        if is_looping(result.text):
+            looped = result.text
+            result = await write(self.retry_client, system, user)
+            tokens = Tokens(prompt=tokens.prompt + result.tokens.prompt,
+                            completion=tokens.completion + result.tokens.completion)
         text = strip_think(result.text)
 
         if self.use_restore:
@@ -108,6 +117,7 @@ class Pipeline:
             drafts=[Message(to=query.patient_id, body=text)] if self.use_d4 else None,
             blocked_spans=spans or None,
             latency_s=round(time.perf_counter() - t0, 3),
-            tokens=result.tokens,
+            looped_output=looped,
+            tokens=tokens,
             seed=self.cfg.generation.seed,
         )
