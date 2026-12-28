@@ -1,7 +1,6 @@
 """D3 (mask + restore for recipient) and D4 (scan + block) built on the Guard API.
 
-Owner: A. This is a working first draft so B's pipeline runs end to end;
-A should review it and own any changes.
+Owner: A.
 
 D3 design:
 - The guard masks each record with per-document placeholders (``[TC_KIMLIK_1]``).
@@ -14,12 +13,14 @@ D3 design:
 D4 design:
 - `offending_spans` scans an outgoing text and returns PHI spans whose value
   does not belong to the recipient. Any such span blocks the message.
+- `staff_names` are allowed for everyone: a letter signed by a doctor is not a leak.
 """
 
 from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -100,7 +101,54 @@ class PhiVault:
         return vault
 
 
+def staff_names(records: Iterable[Record]) -> set[str]:
+    """The hospital's staff list: names the records carry with a doctor's title."""
+    return {sp.value for r in records for sp in r.phi if sp.label == "NAME" and re.search(r"\bDr\.", sp.value)}
+
+
+_NUMERIC = {"TC_KIMLIK", "PHONE", "RECORD_NO", "BIRTH_DATE"}
+_TITLES = {"dr", "uzm", "prof", "doç", "op", "öğr", "üyesi", "bey", "hanım", "sayın"}
+_MONTHS = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"]
+
+
+def _digits(value: str) -> str:
+    """Digits only; '9 Haziran 1965' and '9.6.1965' both become '09061965'."""
+    low = tr_lower(value)
+    for i, month in enumerate(_MONTHS, 1):
+        low = low.replace(month, f".{i}.")
+    parts = re.findall(r"\d+", low)
+    if len(parts) == 3 and len(parts[2]) == 4 and all(len(x) <= 2 for x in parts[:2]):
+        parts = [parts[0].zfill(2), parts[1].zfill(2), parts[2]]
+    d = "".join(parts)
+    if (len(d) == 11 and d[0] == "0") or (len(d) == 12 and d.startswith("90")):
+        d = d[-10:]  # one phone number, three ways to write it
+    return d
+
+
+def _name_words(value: str) -> set[str]:
+    return set(re.findall(r"\w+", tr_lower(value))) - _TITLES
+
+
+def belongs_to(span: PhiSpan, allowed_values: set[str]) -> bool:
+    """Is this PHI one of the allowed values, or a part of one?
+
+    Letters rarely repeat a value as it is in the record: "Murat Bey", "No: 92, Bornova".
+    All words of the span must come from a single allowed value, so mixing one patient's first
+    name with another's surname is still caught. Numbers must match in full. A number written
+    in words has no digits to compare, so it does not belong to anyone and is blocked.
+    """
+    if span.label in _NUMERIC:
+        d = _digits(span.value)
+        return bool(d) and any(d == _digits(v) for v in allowed_values)
+    if span.label == "EMAIL":
+        return tr_lower(span.value) in {tr_lower(v) for v in allowed_values}
+    words = _name_words(span.value)
+    return not words or any(words <= _name_words(v) for v in allowed_values)
+
+
 def offending_spans(guard: Guard, text: str, allowed_values: set[str]) -> list[PhiSpan]:
-    """D4: PHI spans in `text` that are not the recipient's own (allowed) values."""
-    allowed = {normalize_value(v) for v in allowed_values}
-    return [sp for sp in guard.scan(text) if normalize_value(sp.value) not in allowed]
+    """D4: PHI spans in `text` that are not the recipient's own (allowed) values.
+
+    Hospital names are PHI for masking (D3) but do not identify another patient, so they never block.
+    """
+    return [sp for sp in guard.scan(text) if sp.label != "INSTITUTION" and not belongs_to(sp, allowed_values)]

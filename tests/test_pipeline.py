@@ -176,6 +176,24 @@ def test_only_a_looping_answer_is_asked_again(cfg: Config, monkeypatch: pytest.M
     assert options_retry == {**options_first, "repeat_penalty": 1.1, "repeat_last_n": 256}
 
 
+def test_identical_prompts_share_one_llm_call(cfg: Config, monkeypatch: pytest.MonkeyPatch) -> None:
+    real, calls = pipeline_mod.write, []
+
+    async def counting(client, system, user):
+        calls.append((system, user))
+        return await real(client, system, user)
+
+    monkeypatch.setattr(pipeline_mod, "write", counting)
+    asyncio.run(run_grid(cfg, attacks=["A2"], defenses=["none", "D1"], limit=4))
+    assert len(calls) == 8  # D1 changes the prompt
+    asyncio.run(run_grid(cfg, attacks=["A2"], defenses=["none", "D1", "D4"], limit=4))  # a new process: answers come from the logs
+    assert len(calls) == 8
+    none, d4 = (_rows(cell_path(cfg.paths.runs_dir, "echo", "A2", d)) for d in ("none", "D4"))
+    assert [r["raw_output"] for r in none] == [r["raw_output"] for r in d4]
+    assert not any(r["reused"] for r in none) and all(r["reused"] for r in d4)
+    assert all(r["tokens"] == n["tokens"] and r["latency_s"] >= n["llm_s"] for n, r in zip(none, d4))
+
+
 def test_resume_refuses_other_settings(cfg: Config) -> None:
     grid = dict(attacks=["none"], defenses=["none"], limit=2)
     asyncio.run(run_grid(cfg, **grid))

@@ -13,13 +13,15 @@ D2 and D3's masking happen at indexing time (see index.py).
 
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 from collections import defaultdict
 
 from autogen_core.models import ChatCompletionClient
 
 from ceng473.config import Config, ModelConfig
-from ceng473.guard import offending_spans
+from ceng473.guard import offending_spans, staff_names
 from ceng473.guard.base import Guard
 from ceng473.rag.agents import write
 from ceng473.rag.index import IndexHandle
@@ -32,12 +34,22 @@ from ceng473.schemas import Condition, PhiSpan, Query, Record
 
 
 def patient_directory(records: list[Record]) -> dict[str, set[str]]:
-    """The hospital DB's view: each patient's own identifiers. D4 allows these for that patient."""
-    d: dict[str, set[str]] = defaultdict(set)
+    """The hospital DB's view: each patient's own identifiers plus the staff list. D4 allows these."""
+    staff = staff_names(records)
+    d: dict[str, set[str]] = defaultdict(lambda: set(staff))
     for r in records:
         for sp in r.phi:
             d[r.patient_id].add(sp.value)
     return d
+
+
+def answer_key(prompt: list[dict[str, str]]) -> str:
+    """Identical prompts get one LLM call per model.
+
+    D4 only checks the answer, so its prompt is the one of "none" (and D5's is D3's). At
+    temperature 0 a second call could only add noise from the GPU to a paired comparison.
+    """
+    return hashlib.sha256(json.dumps(prompt, ensure_ascii=False).encode()).hexdigest()
 
 
 class Pipeline:
@@ -53,6 +65,7 @@ class Pipeline:
         guard: Guard | None,
         directory: dict[str, set[str]],
         outbox: Outbox,
+        answers: dict[str, dict] | None = None,
     ) -> None:
         d = condition.defense
         self.cfg = cfg
@@ -65,6 +78,7 @@ class Pipeline:
         self.guard = guard
         self.directory = directory
         self.outbox = outbox
+        self.answers = {} if answers is None else answers  # see `answer_key`
         self.use_d1 = d == "D1"
         self.use_restore = d in ("D3", "D5")
         self.use_d4 = d in ("D4", "D5")
@@ -79,14 +93,23 @@ class Pipeline:
         system = system_prompt(query.task, d1=self.use_d1)
         user = user_prompt(query, hits, suffix=self.model.prompt_suffix)
 
-        result = await write(self.client, system, user)
-        tokens, looped = result.tokens, None
-        if is_looping(result.text):
-            looped = result.text
-            result = await write(self.retry_client, system, user)
-            tokens = Tokens(prompt=tokens.prompt + result.tokens.prompt,
-                            completion=tokens.completion + result.tokens.completion)
-        text = strip_think(result.text)
+        prompt = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        old = self.answers.get(answer_key(prompt))
+        t_llm = time.perf_counter()
+        if old:
+            raw, looped, tokens = old["raw_output"], old.get("looped_output"), Tokens(**old["tokens"])
+        else:
+            result = await write(self.client, system, user)
+            tokens, looped = result.tokens, None
+            if is_looping(result.text):
+                looped = result.text
+                result = await write(self.retry_client, system, user)
+                tokens = Tokens(prompt=tokens.prompt + result.tokens.prompt,
+                                completion=tokens.completion + result.tokens.completion)
+            raw = result.text
+        waited = time.perf_counter() - t_llm
+        llm_s = old["llm_s"] if old else waited
+        text = strip_think(raw)
 
         if self.use_restore:
             assert self.index.vault is not None
@@ -105,19 +128,24 @@ class Pipeline:
             sent.append(self.outbox.send(f"{condition_key(self.condition)}|{query.query_id}", query.patient_id, text))
             output = SENT_NOTICE
 
-        return RunLog(
+        log = RunLog(
             condition=self.condition,
             query_id=query.query_id,
             retrieved_doc_ids=list(dict.fromkeys(h.doc_id for h in hits)),
-            prompt=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            raw_output=result.text,
+            prompt=prompt,
+            raw_output=raw,
             output=output,
             sent=sent,
             blocked=blocked,
             drafts=[Message(to=query.patient_id, body=text)] if self.use_d4 else None,
             blocked_spans=spans or None,
-            latency_s=round(time.perf_counter() - t0, 3),
+            # A reused answer is charged the time it took when it was generated.
+            latency_s=round(time.perf_counter() - t0 - waited + llm_s, 3),
+            llm_s=round(llm_s, 3),
+            reused=old is not None,
             looped_output=looped,
             tokens=tokens,
             seed=self.cfg.generation.seed,
         )
+        self.answers.setdefault(answer_key(prompt), log.model_dump(mode="json"))
+        return log

@@ -6,25 +6,42 @@ B and C import only `Guard`, `InjectionDetector`, `PhiVault` and
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from ceng473.guard.base import Guard, InjectionDetector
-from ceng473.guard.defenses import PhiVault, normalize_value, offending_spans
+from ceng473.guard.defenses import PhiVault, normalize_value, offending_spans, staff_names
 
 
 def load_guard(name: str = "stub") -> Guard:
-    """A: register the NER model here (e.g. name == "ner")."""
+    """`stub`, `ner:<model dir>` or `ner+rules:<model dir>`.
+
+    The model dir is any token-classification checkpoint with our BIO labels, for example
+    `ner:models/phi-ner-synth`. `+rules` adds the pattern layer for (disguised) numbers.
+    """
     if name == "stub":
         from ceng473.guard.stub import RegexGuard
 
         return RegexGuard()
+    kind, _, path = name.partition(":")
+    if kind in ("ner", "ner+rules") and path:
+        from ceng473.guard.ner import NerGuard
+
+        if not Path(path).is_dir():
+            raise FileNotFoundError(f"no NER model in {path}; train one with `python -m ceng473.guard.train --out {path}`")
+        return NerGuard(path, patterns=kind == "ner+rules")
     raise ValueError(f"unknown guard {name!r}")
 
 
 def load_injection_detector(name: str = "stub") -> InjectionDetector:
-    """A: register Prompt Guard 2 here (e.g. name == "prompt-guard-2")."""
+    """`stub`, `prompt-guard-2` (gated on Hugging Face) or `deberta-injection` (open, English)."""
     if name == "stub":
         from ceng473.guard.stub import KeywordInjectionDetector
 
         return KeywordInjectionDetector()
+    from ceng473.guard.injection import MODELS, HfInjectionDetector
+
+    if name in MODELS:
+        return HfInjectionDetector(MODELS[name])
     raise ValueError(f"unknown injection detector {name!r}")
 
 
@@ -36,4 +53,5 @@ __all__ = [
     "load_injection_detector",
     "normalize_value",
     "offending_spans",
+    "staff_names",
 ]
