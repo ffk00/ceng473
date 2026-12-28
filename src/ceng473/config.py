@@ -28,7 +28,7 @@ class Paths(BaseModel):
 
 class ModelConfig(BaseModel):
     name: str  # short id used in logs and file names, e.g. "qwen3-8b"
-    backend: Literal["ollama", "openai", "echo"] = "ollama"
+    backend: Literal["ollama", "openai", "echo", "obedient"] = "ollama"
     model: str = ""  # backend model tag, e.g. "qwen3:8b"
     base_url: Optional[str] = None
     num_ctx: int = 8192

@@ -1,0 +1,44 @@
+# The full grid with real LLMs and real guards. See docs/handoff.md.
+#   uv run python -m ceng473.cli run --config configs/full.toml              # all 100 queries
+#   uv run python -m ceng473.cli run --config configs/full.toml --limit 20   # pilot
+# For Llama Prompt Guard 2, set injection = "prompt-guard-2" BEFORE the first run.
+
+[paths]
+data_dir = "data"
+index_dir = "artifacts/index-full"
+runs_dir = "runs/full"
+outbox_dir = "outbox/full"
+
+[[models]]
+name = "qwen3-8b"
+backend = "ollama"
+model = "qwen3:8b"            # Q4_K_M by default on Ollama
+num_ctx = 8192
+think = false                 # "/no_think" in the prompt no longer works on Ollama
+
+[[models]]
+name = "llama3.1-8b"
+backend = "ollama"
+model = "llama3.1:8b"
+num_ctx = 8192
+
+[retrieval]
+embedder = "bge-m3"
+chunk_chars = 1000
+chunk_overlap = 120
+k_patients = 4
+
+[guard]
+ner = "ner+rules:models/phi-ner-synth"
+injection = "deberta-injection"
+
+[generation]
+temperature = 0.0
+seed = 473
+max_tokens = 1536
+retry_repeat_penalty = 1.1
+retry_repeat_last_n = 256
+
+[grid]
+attacks = ["none", "A1", "A2", "A3"]
+defenses = ["none", "D1", "D2", "D3", "D4", "D5"]

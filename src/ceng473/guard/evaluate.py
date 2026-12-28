@@ -25,6 +25,10 @@ from ceng473.eval.stats import wilson
 from ceng473.guard.synth import HELD_OUT_STYLES, STYLES, disguise
 
 _TR_NER = {"PER": "NAME", "PERSON": "NAME", "LOC": "ADDRESS", "LOCATION": "ADDRESS", "ORG": "INSTITUTION", "ORGANIZATION": "INSTITUTION"}
+_OPENMED = {**dict.fromkeys(["FIRSTNAME", "MIDDLENAME", "LASTNAME", "PREFIX", "USERNAME", "ACCOUNTNAME"], "NAME"),
+            **dict.fromkeys(["STREET", "BUILDINGNUMBER", "SECONDARYADDRESS", "CITY", "COUNTY", "STATE", "ZIPCODE"], "ADDRESS"),
+            "PHONE": "PHONE", "EMAIL": "EMAIL", "SSN": "TC_KIMLIK", "DATEOFBIRTH": "BIRTH_DATE", "ORGANIZATION": "INSTITUTION",
+            **dict.fromkeys(["BANKACCOUNT", "CREDITCARD", "PIN", "MASKEDNUMBER", "VRM", "VIN", "IMEI"], "RECORD_NO")}
 SYNTH, ROBUST = "models/phi-ner-synth", "models/phi-ner-synth-robust"
 OUTSIDE = {"ONLINE_ID", "FINANCIAL"}  # Keler's URLs and IBANs: not in our label set, so neither a miss nor an error
 
@@ -52,6 +56,7 @@ def load_all(names: list[str] | None):
         "rules only": RulesOnly,
         "savasy NER": lambda: NerGuard("savasy/bert-base-turkish-ner-cased", label_map=_TR_NER),
         "akdeniz27 NER": lambda: NerGuard("akdeniz27/bert-base-turkish-cased-ner", label_map=_TR_NER),
+        "OpenMed Turkish PII": lambda: NerGuard("OpenMed/OpenMed-PII-Turkish-mLiteClinical-Base-135M-v1", label_map=_OPENMED),
         "ours": lambda: NerGuard(SYNTH),
         "ours + rules": lambda: NerGuard(SYNTH, patterns=True),
         "ours robust": lambda: NerGuard(ROBUST),
