@@ -53,6 +53,8 @@ def grid_figure(plt, rows: list[dict], metric: str, title: str, attacks: list[st
     axes[0][0].invert_yaxis()
     if len(models) > 1:
         fig.legend(*axes[0][0].get_legend_handles_labels(), loc="lower center", ncol=len(models), frameon=False, fontsize=9)
+    if all(m.endswith("-sim") for m in models):
+        title += " (simulated model that always obeys the attack)"
     fig.suptitle(title, x=0.01, ha="left", fontsize=11, color=INK)
     fig.tight_layout(rect=(0, 0.07 if len(models) > 1 else 0, 1, 1))
     _save(plt, fig, out)

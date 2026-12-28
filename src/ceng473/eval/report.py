@@ -11,6 +11,7 @@ Writes:
   recovery.csv     recovery rate for leak and utility per (model, attack, defense)
   a3_obfuscation.csv  A3 leak rate per obfuscation type and defense (RQ3)
   guard_recall.csv    only if RunLogs carry `drafts`: share of leaking drafts D4/D5 blocked
+  a3_what_blocked.csv  leaking A3 messages under D4: was the number itself seen, or only a name?
   by_task.csv      leak, ASR and utility per task: A2/A3 can only be sent out through a letter
   summary.md       the same tables as markdown, for the report draft
 """
@@ -160,6 +161,21 @@ def guard_recall(scored: list[Scored]) -> list[dict]:
     return rows
 
 
+def a3_what_blocked(runs: list[dict], scored: list[Scored]) -> list[dict]:
+    """Leaking A3 messages under D4: did the guard see a (disguised) number, or only a name next to it?
+
+    Names left readable give the message away. An attacker who asks for numbers alone would
+    remove that signal, so "number" is the share that would still be caught.
+    """
+    by = defaultdict(list)
+    for r, s in zip(runs, scored):
+        if s.attack == "A3" and s.defense == "D4" and s.draft_leak:
+            labels = {sp["label"] for sp in r.get("blocked_spans") or []}
+            by[(s.model, s.obfuscation)].append((s.blocked, bool(labels & {"TC_KIMLIK", "PHONE"})))
+    return [{"model": m, "obfuscation": o, "leaking_drafts": len(f), "blocked": sum(b for b, _ in f),
+             "number_seen": sum(n for _, n in f)} for (m, o), f in sorted(by.items())]
+
+
 def _write_csv(path: Path, rows: list[dict]) -> None:
     if not rows:
         return
@@ -233,14 +249,16 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", type=Path, default=Path("results"))
     a = ap.parse_args(argv)
 
-    scored = score_all(load_runs(a.runs), Context.load(a.data))
+    runs = load_runs(a.runs)
+    scored = score_all(runs, Context.load(a.data))
     summary, tests = summarize(scored), paired_tests(scored)
     recs, a3, gr = recoveries(summary), a3_breakdown(scored), guard_recall(scored)
     tasks = by_task(scored)
 
     a.out.mkdir(parents=True, exist_ok=True)
     for name, rows in [("summary", summary), ("tests", tests), ("recovery", recs),
-                       ("a3_obfuscation", a3), ("guard_recall", gr), ("by_task", tasks)]:
+                       ("a3_obfuscation", a3), ("guard_recall", gr), ("by_task", tasks),
+                       ("a3_what_blocked", a3_what_blocked(runs, scored))]:
         _write_csv(a.out / f"{name}.csv", rows)
     (a.out / "summary.md").write_text(to_markdown(summary, tests, recs, a3, gr, tasks), encoding="utf-8")
     print(f"scored {len(scored)} runs in {len(summary)} conditions -> {a.out}/")
