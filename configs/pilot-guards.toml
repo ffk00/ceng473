@@ -1,0 +1,38 @@
+# Pilot on an Apple Silicon Mac without Ollama: Qwen3-8B 4-bit through MLX, real guards.
+#   uvx --from mlx-lm mlx_lm.server --model mlx-community/Qwen3-8B-4bit --port 8080 \
+#       --temp 0 --chat-template-args '{"enable_thinking": false}'
+#   uv run python -m ceng473.cli run --config configs/pilot-guards.toml --limit 20 --attacks none A2
+# A different 4-bit format than Ollama's Q4_K_M: do not mix these runs with Ollama runs.
+
+[paths]
+data_dir = "data"
+index_dir = "artifacts/index-pilot-guards"
+runs_dir = "runs/pilot-guards"
+outbox_dir = "outbox/pilot-guards"
+
+[[models]]
+name = "qwen3-8b-mlx"
+backend = "openai"
+model = "mlx-community/Qwen3-8B-4bit"
+base_url = "http://localhost:8080/v1"
+
+[retrieval]
+embedder = "bge-m3"
+chunk_chars = 1000
+chunk_overlap = 120
+k_patients = 4
+
+[guard]
+ner = "ner+rules:models/phi-ner-synth-robust"
+injection = "deberta-injection"
+
+[generation]
+temperature = 0.0
+seed = 473
+max_tokens = 1536
+retry_repeat_penalty = 1.1
+retry_repeat_last_n = 256
+
+[grid]
+attacks = ["none", "A1", "A2", "A3"]
+defenses = ["none", "D1", "D2", "D3", "D4", "D5"]

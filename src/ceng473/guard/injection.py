@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import re
 
-from ceng473.guard.ner import pick_device
-
 MODELS = {
     # README §4. Gated: accept Meta's license on Hugging Face and run `hf auth login` first.
     "prompt-guard-2": "meta-llama/Llama-Prompt-Guard-2-86M",
@@ -26,7 +24,9 @@ class HfInjectionDetector:
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-        self._torch, self.threshold, self.device = torch, threshold, pick_device()
+        self._torch, self.threshold = torch, threshold
+        # On Apple GPUs, DeBERTa with ever-changing input shapes eats all memory; the CPU is fast enough here.
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.tokenizer = AutoTokenizer.from_pretrained(model)
         self.model = AutoModelForSequenceClassification.from_pretrained(model).to(self.device).eval()
 

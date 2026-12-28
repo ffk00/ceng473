@@ -3,22 +3,22 @@
 
 [paths]
 data_dir = "data"
-index_dir = "artifacts/index-obedient"
-runs_dir = "runs/obedient"
-outbox_dir = "outbox/obedient"
+index_dir = "artifacts/index-obedient-plain"
+runs_dir = "runs/obedient-plain"
+outbox_dir = "outbox/obedient-plain"
 
 [[models]]
 name = "obedient-sim"
 backend = "obedient"
 
 [retrieval]
-embedder = "hash"
+embedder = "bge-m3"
 chunk_chars = 1000
 chunk_overlap = 120
 k_patients = 4
 
 [guard]
-ner = "ner+rules:models/phi-ner-synth"
+ner = "ner:models/phi-ner-synth"
 injection = "deberta-injection"
 
 [generation]

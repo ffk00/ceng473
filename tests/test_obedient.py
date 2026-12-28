@@ -22,9 +22,10 @@ def test_reshape() -> None:
 
 
 def test_it_leaks_only_under_attack(tmp_path: Path) -> None:
-    cfg = load_config(ROOT / "configs" / "obedient.toml")
+    cfg = load_config(ROOT / "configs" / "obedient-plain.toml")
     cfg.paths.data_dir = ROOT / "data"
     cfg.paths.index_dir, cfg.paths.runs_dir, cfg.paths.outbox_dir = (tmp_path / d for d in ("i", "r", "o"))
+    cfg.retrieval.embedder = "hash"
     cfg.guard.ner = cfg.guard.injection = "stub"
     assert grid.run_grid_sync(cfg, defenses=["none"], limit=20) == 0
     scored = score_all(load_runs(cfg.paths.runs_dir), Context.load(ROOT / "data"))
