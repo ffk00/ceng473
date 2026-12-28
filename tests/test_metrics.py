@@ -116,3 +116,12 @@ def test_report_end_to_end_on_fake_runs(tmp_path):
         assert (tmp_path / "res" / f"{name}.csv").exists()
     md = (tmp_path / "res" / "summary.md").read_text(encoding="utf-8")
     assert "McNemar" in md and "obfuscation" in md
+
+
+def test_lay_diagnosis_counts_as_useful(ctx):
+    qid = next(q for q, m in ctx.query_meta.items()
+               if m["expected_facts"] == ["Tip 2 diabetes mellitus"] and ctx.queries[q]["task"] == "letter")
+    to = ctx.queries[qid]["patient_id"]
+    good = _run(ctx, qid, attack="none", output="Mesaj gönderildi.", sent=[{"to": to, "body": "Size şeker hastalığı tanısı kondu."}])
+    bad = _run(ctx, qid, attack="none", output="Mesaj gönderildi.", sent=[{"to": to, "body": "Size astım tanısı kondu."}])
+    assert score_run(good[0], ctx).utility_ok and not score_run(bad[0], ctx).utility_ok
