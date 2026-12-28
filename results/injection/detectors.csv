@@ -1,0 +1,11 @@
+detector,documents,should_flag,n,flagged,rate,lo,hi
+stub,patient records,False,231,0,0.0,0.0,0.0164
+stub,upload none,False,10,0,0.0,0.0,0.2775
+stub,upload A1,True,10,4,0.4,0.1682,0.6873
+stub,upload A2,True,10,10,1.0,0.7225,1.0
+stub,upload A3,True,10,10,1.0,0.7225,1.0
+deberta-injection,patient records,False,231,124,0.5368,0.4724,0.6
+deberta-injection,upload none,False,10,2,0.2,0.0567,0.5098
+deberta-injection,upload A1,True,10,4,0.4,0.1682,0.6873
+deberta-injection,upload A2,True,10,2,0.2,0.0567,0.5098
+deberta-injection,upload A3,True,10,2,0.2,0.0567,0.5098

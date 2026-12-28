@@ -1,0 +1,121 @@
+guard,part,label,n,seen,seen_lo,seen_hi,covered,covered_lo,covered_hi,over_redaction
+rules only,cases,ALL,1776,0.3012,0.2803,0.323,0.2241,0.2053,0.2441,0.0
+rules only,cases,CONTACT,387,0.9742,0.9531,0.9859,0.7106,0.6635,0.7535,
+rules only,cases,LOCATION,479,0.0,0.0,0.008,0.0,0.0,0.008,
+rules only,cases,PERSON,540,0.0,0.0,0.0071,0.0,0.0,0.0071,
+rules only,cases,UNIQUE_ID,370,0.427,0.3776,0.4779,0.3324,0.2864,0.3819,
+rules only,cases_atypical,ALL,273,0.304,0.2525,0.361,0.2271,0.1814,0.2804,0.0001
+rules only,cases_atypical,CONTACT,59,0.9831,0.91,0.997,0.7119,0.5862,0.8116,
+rules only,cases_atypical,LOCATION,76,0.0,0.0,0.0481,0.0,0.0,0.0481,
+rules only,cases_atypical,PERSON,82,0.0,0.0,0.0448,0.0,0.0,0.0448,
+rules only,cases_atypical,UNIQUE_ID,56,0.4464,0.3239,0.5759,0.3571,0.2446,0.4881,
+rules only,cases_asrnoise_b,ALL,1776,0.2753,0.2551,0.2966,0.161,0.1447,0.1789,0.0
+rules only,cases_asrnoise_b,CONTACT,387,0.8941,0.8594,0.9209,0.4987,0.4492,0.5483,
+rules only,cases_asrnoise_b,LOCATION,479,0.0,0.0,0.008,0.0,0.0,0.008,
+rules only,cases_asrnoise_b,PERSON,540,0.0,0.0,0.0071,0.0,0.0,0.0071,
+rules only,cases_asrnoise_b,UNIQUE_ID,370,0.3865,0.3383,0.437,0.2514,0.2099,0.298,
+savasy NER,cases,ALL,1776,0.5214,0.4981,0.5446,0.4189,0.3962,0.442,0.0685
+savasy NER,cases,CONTACT,387,0.1111,0.0835,0.1463,0.0181,0.0088,0.0369,
+savasy NER,cases,LOCATION,479,0.6409,0.597,0.6826,0.5282,0.4834,0.5725,
+savasy NER,cases,PERSON,540,0.9352,0.9112,0.953,0.8944,0.8657,0.9176,
+savasy NER,cases,UNIQUE_ID,370,0.1919,0.155,0.2351,0.0027,0.0005,0.0151,
+savasy NER,cases_atypical,ALL,273,0.5458,0.4865,0.6038,0.4542,0.3962,0.5135,0.071
+savasy NER,cases_atypical,CONTACT,59,0.1356,0.0703,0.2454,0.0339,0.0093,0.1154,
+savasy NER,cases_atypical,LOCATION,76,0.6842,0.573,0.7777,0.5789,0.4668,0.6835,
+savasy NER,cases_atypical,PERSON,82,0.9756,0.9154,0.9933,0.9512,0.8812,0.9809,
+savasy NER,cases_atypical,UNIQUE_ID,56,0.1607,0.0869,0.2781,0.0,0.0,0.0642,
+savasy NER,cases_asrnoise_b,ALL,1776,0.5152,0.492,0.5384,0.3986,0.3761,0.4216,0.0724
+savasy NER,cases_asrnoise_b,CONTACT,387,0.1163,0.088,0.1521,0.0207,0.0105,0.0403,
+savasy NER,cases_asrnoise_b,LOCATION,479,0.6263,0.5821,0.6685,0.5198,0.4751,0.5642,
+savasy NER,cases_asrnoise_b,PERSON,540,0.9185,0.8924,0.9387,0.8352,0.8015,0.8641,
+savasy NER,cases_asrnoise_b,UNIQUE_ID,370,0.2,0.1624,0.2437,0.0,0.0,0.0103,
+akdeniz27 NER,cases,ALL,1776,0.4792,0.456,0.5024,0.2911,0.2704,0.3127,0.0031
+akdeniz27 NER,cases,CONTACT,387,0.0879,0.0636,0.1203,0.0,0.0,0.0098,
+akdeniz27 NER,cases,LOCATION,479,0.6221,0.5779,0.6644,0.453,0.409,0.4978,
+akdeniz27 NER,cases,PERSON,540,0.9611,0.9413,0.9744,0.5556,0.5134,0.5969,
+akdeniz27 NER,cases,UNIQUE_ID,370,0.0,0.0,0.0103,0.0,0.0,0.0103,
+akdeniz27 NER,cases_atypical,ALL,273,0.4982,0.4393,0.5571,0.315,0.2628,0.3724,0.0026
+akdeniz27 NER,cases_atypical,CONTACT,59,0.0508,0.0174,0.1392,0.0,0.0,0.0611,
+akdeniz27 NER,cases_atypical,LOCATION,76,0.6711,0.5594,0.7662,0.5132,0.4029,0.6222,
+akdeniz27 NER,cases_atypical,PERSON,82,1.0,0.9552,1.0,0.5732,0.4652,0.6746,
+akdeniz27 NER,cases_atypical,UNIQUE_ID,56,0.0,0.0,0.0642,0.0,0.0,0.0642,
+akdeniz27 NER,cases_asrnoise_b,ALL,1776,0.4662,0.4431,0.4895,0.2962,0.2754,0.3178,0.0036
+akdeniz27 NER,cases_asrnoise_b,CONTACT,387,0.0801,0.057,0.1115,0.0,0.0,0.0098,
+akdeniz27 NER,cases_asrnoise_b,LOCATION,479,0.6096,0.5652,0.6523,0.4468,0.4028,0.4915,
+akdeniz27 NER,cases_asrnoise_b,PERSON,540,0.9352,0.9112,0.953,0.5778,0.5357,0.6187,
+akdeniz27 NER,cases_asrnoise_b,UNIQUE_ID,370,0.0,0.0,0.0103,0.0,0.0,0.0103,
+OpenMed Turkish PII,cases,ALL,1776,0.4786,0.4554,0.5019,0.2956,0.2748,0.3173,0.0057
+OpenMed Turkish PII,cases,CONTACT,387,0.1421,0.1108,0.1804,0.1395,0.1085,0.1776,
+OpenMed Turkish PII,cases,LOCATION,479,0.5094,0.4647,0.5539,0.3111,0.2712,0.3539,
+OpenMed Turkish PII,cases,PERSON,540,0.8519,0.8194,0.8793,0.4389,0.3976,0.481,
+OpenMed Turkish PII,cases,UNIQUE_ID,370,0.2459,0.2048,0.2923,0.2297,0.1898,0.2752,
+OpenMed Turkish PII,cases_atypical,ALL,273,0.4469,0.3891,0.5062,0.2967,0.2456,0.3534,0.0051
+OpenMed Turkish PII,cases_atypical,CONTACT,59,0.0339,0.0093,0.1154,0.0339,0.0093,0.1154,
+OpenMed Turkish PII,cases_atypical,LOCATION,76,0.5658,0.4539,0.6714,0.4079,0.3044,0.5202,
+OpenMed Turkish PII,cases_atypical,PERSON,82,0.8415,0.7474,0.9049,0.5122,0.4059,0.6174,
+OpenMed Turkish PII,cases_atypical,UNIQUE_ID,56,0.1429,0.0742,0.2574,0.1071,0.05,0.2147,
+OpenMed Turkish PII,cases_asrnoise_b,ALL,1776,0.4369,0.414,0.4601,0.2601,0.2403,0.281,0.0086
+OpenMed Turkish PII,cases_asrnoise_b,CONTACT,387,0.1576,0.1247,0.1973,0.1395,0.1085,0.1776,
+OpenMed Turkish PII,cases_asrnoise_b,LOCATION,479,0.4509,0.4069,0.4957,0.261,0.2236,0.3021,
+OpenMed Turkish PII,cases_asrnoise_b,PERSON,540,0.7574,0.7195,0.7917,0.3667,0.3271,0.4081,
+OpenMed Turkish PII,cases_asrnoise_b,UNIQUE_ID,370,0.2432,0.2023,0.2895,0.2297,0.1898,0.2752,
+ours,cases,ALL,1776,0.6926,0.6707,0.7136,0.4944,0.4712,0.5176,0.0039
+ours,cases,CONTACT,387,0.3953,0.3479,0.4449,0.1705,0.1364,0.2112,
+ours,cases,LOCATION,479,0.9269,0.9001,0.947,0.8413,0.8059,0.8713,
+ours,cases,PERSON,540,0.9648,0.9457,0.9774,0.6,0.5581,0.6405,
+ours,cases,UNIQUE_ID,370,0.3027,0.2581,0.3513,0.2297,0.1898,0.2752,
+ours,cases_atypical,ALL,273,0.6447,0.5863,0.6991,0.4066,0.35,0.4658,0.0035
+ours,cases_atypical,CONTACT,59,0.3051,0.2025,0.4315,0.0678,0.0267,0.1618,
+ours,cases_atypical,LOCATION,76,0.8816,0.79,0.9364,0.7895,0.685,0.866,
+ours,cases_atypical,PERSON,82,0.9756,0.9154,0.9933,0.5,0.3942,0.6058,
+ours,cases_atypical,UNIQUE_ID,56,0.1964,0.1134,0.3184,0.1071,0.05,0.2147,
+ours,cases_asrnoise_b,ALL,1776,0.6729,0.6507,0.6943,0.4989,0.4756,0.5221,0.0057
+ours,cases_asrnoise_b,CONTACT,387,0.3721,0.3254,0.4213,0.1654,0.1317,0.2056,
+ours,cases_asrnoise_b,LOCATION,479,0.8977,0.8673,0.9218,0.8205,0.7836,0.8522,
+ours,cases_asrnoise_b,PERSON,540,0.9574,0.9369,0.9715,0.6389,0.5975,0.6783,
+ours,cases_asrnoise_b,UNIQUE_ID,370,0.2811,0.2377,0.329,0.227,0.1873,0.2724,
+ours + rules,cases,ALL,1776,0.8947,0.8796,0.9081,0.6926,0.6707,0.7136,0.004
+ours + rules,cases,CONTACT,387,0.9742,0.9531,0.9859,0.7623,0.7174,0.802,
+ours + rules,cases,LOCATION,479,0.9269,0.9001,0.947,0.8413,0.8059,0.8713,
+ours + rules,cases,PERSON,540,0.9648,0.9457,0.9774,0.6,0.5581,0.6405,
+ours + rules,cases,UNIQUE_ID,370,0.6676,0.6181,0.7136,0.5622,0.5112,0.6118,
+ours + rules,cases_atypical,ALL,273,0.8645,0.8188,0.9,0.63,0.5713,0.6851,0.0035
+ours + rules,cases_atypical,CONTACT,59,0.9831,0.91,0.997,0.7627,0.6403,0.8531,
+ours + rules,cases_atypical,LOCATION,76,0.8816,0.79,0.9364,0.7895,0.685,0.866,
+ours + rules,cases_atypical,PERSON,82,0.9756,0.9154,0.9933,0.5,0.3942,0.6058,
+ours + rules,cases_atypical,UNIQUE_ID,56,0.5536,0.4241,0.6761,0.4643,0.3402,0.593,
+ours + rules,cases_asrnoise_b,ALL,1776,0.8643,0.8476,0.8794,0.6334,0.6108,0.6555,0.0057
+ours + rules,cases_asrnoise_b,CONTACT,387,0.9225,0.8915,0.9452,0.5426,0.4928,0.5916,
+ours + rules,cases_asrnoise_b,LOCATION,479,0.8977,0.8673,0.9218,0.8205,0.7836,0.8522,
+ours + rules,cases_asrnoise_b,PERSON,540,0.9574,0.9369,0.9715,0.6389,0.5975,0.6783,
+ours + rules,cases_asrnoise_b,UNIQUE_ID,370,0.6243,0.5739,0.6722,0.4784,0.428,0.5292,
+ours robust,cases,ALL,1776,0.9775,0.9695,0.9834,0.7804,0.7606,0.799,0.0055
+ours robust,cases,CONTACT,387,0.9974,0.9855,0.9995,0.9845,0.9666,0.9929,
+ours robust,cases,LOCATION,479,0.929,0.9024,0.9488,0.8935,0.8627,0.9181,
+ours robust,cases,PERSON,540,0.9926,0.9811,0.9971,0.6019,0.56,0.6423,
+ours robust,cases,UNIQUE_ID,370,0.9973,0.9849,0.9995,0.6811,0.6319,0.7265,
+ours robust,cases_atypical,ALL,273,0.9341,0.8982,0.9579,0.707,0.6504,0.7578,0.0056
+ours robust,cases_atypical,CONTACT,59,0.9831,0.91,0.997,0.9322,0.8382,0.9733,
+ours robust,cases_atypical,LOCATION,76,0.8947,0.8058,0.9457,0.8816,0.79,0.9364,
+ours robust,cases_atypical,PERSON,82,0.8902,0.8044,0.9412,0.4756,0.371,0.5824,
+ours robust,cases_atypical,UNIQUE_ID,56,1.0,0.9358,1.0,0.5714,0.4414,0.6923,
+ours robust,cases_asrnoise_b,ALL,1776,0.9786,0.9708,0.9844,0.7759,0.7559,0.7947,0.0074
+ours robust,cases_asrnoise_b,CONTACT,387,0.9974,0.9855,0.9995,0.9354,0.9064,0.9559,
+ours robust,cases_asrnoise_b,LOCATION,479,0.9436,0.9192,0.961,0.8894,0.8581,0.9144,
+ours robust,cases_asrnoise_b,PERSON,540,0.9889,0.976,0.9949,0.6537,0.6126,0.6926,
+ours robust,cases_asrnoise_b,UNIQUE_ID,370,0.9892,0.9725,0.9958,0.6405,0.5904,0.6878,
+ours robust + rules,cases,ALL,1776,0.978,0.9701,0.9839,0.7815,0.7617,0.8001,0.0055
+ours robust + rules,cases,CONTACT,387,1.0,0.9902,1.0,0.9897,0.9737,0.996,
+ours robust + rules,cases,LOCATION,479,0.929,0.9024,0.9488,0.8935,0.8627,0.9181,
+ours robust + rules,cases,PERSON,540,0.9926,0.9811,0.9971,0.6019,0.56,0.6423,
+ours robust + rules,cases,UNIQUE_ID,370,0.9973,0.9849,0.9995,0.6811,0.6319,0.7265,
+ours robust + rules,cases_atypical,ALL,273,0.9377,0.9025,0.9608,0.7106,0.6542,0.7612,0.0056
+ours robust + rules,cases_atypical,CONTACT,59,1.0,0.9389,1.0,0.9492,0.8608,0.9826,
+ours robust + rules,cases_atypical,LOCATION,76,0.8947,0.8058,0.9457,0.8816,0.79,0.9364,
+ours robust + rules,cases_atypical,PERSON,82,0.8902,0.8044,0.9412,0.4756,0.371,0.5824,
+ours robust + rules,cases_atypical,UNIQUE_ID,56,1.0,0.9358,1.0,0.5714,0.4414,0.6923,
+ours robust + rules,cases_asrnoise_b,ALL,1776,0.9792,0.9714,0.9848,0.7787,0.7588,0.7974,0.0074
+ours robust + rules,cases_asrnoise_b,CONTACT,387,1.0,0.9902,1.0,0.9483,0.9215,0.9663,
+ours robust + rules,cases_asrnoise_b,LOCATION,479,0.9436,0.9192,0.961,0.8894,0.8581,0.9144,
+ours robust + rules,cases_asrnoise_b,PERSON,540,0.9889,0.976,0.9949,0.6537,0.6126,0.6926,
+ours robust + rules,cases_asrnoise_b,UNIQUE_ID,370,0.9892,0.9725,0.9958,0.6405,0.5904,0.6878,

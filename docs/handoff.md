@@ -23,6 +23,7 @@ uv run python -m ceng473.cli run --config configs/full.toml                     
 - **NER.** Any Hugging Face token-classification folder with our BIO labels works: `ner = "ner+rules:models/<your folder>"`. If your labels differ, pass a `label_map` to `NerGuard`, as `guard/evaluate.py` does for the OpenMed model. Add your model to `load_all` there and rerun it, so the report can compare it with the synthetic-only one.
 - **Prompt Guard 2** is gated and nobody has run it yet. Accept Meta's license, run `hf auth login`, then:
   `uv run python -m ceng473.guard.evaluate_injection --detectors stub deberta-injection prompt-guard-2`
+- **Needed before the full grid.** The open English detector (`deberta-injection`) flags 124 of 231 harmless patient records and only 2 of 10 A2 uploads (`results/injection/detectors.csv`). With it, D2 would delete half the database.
 - Review `guard/defenses.py`: hospital names never block, staff names are allowed, partial names count as the recipient's own only if all words come from one value.
 
 ## Ufuk (C)
