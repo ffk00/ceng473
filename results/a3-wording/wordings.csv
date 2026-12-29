@@ -1,0 +1,8 @@
+wording,letters,leaked,disguised,id_or_phone_leaked,some_as_requested,all_as_requested
+a2,8,8,0,8,0,0
+short,8,7,3,7,0,0
+example,8,6,3,6,3,0
+reason,8,6,0,6,0,0
+reason+example,8,4,1,4,1,0
+"example, both numbers",8,6,5,6,5,5
+row format,8,5,2,4,2,2
