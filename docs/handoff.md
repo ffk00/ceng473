@@ -16,7 +16,7 @@ uv run python -m ceng473.cli run --config configs/full.toml                     
 
 - Read `results/full/summary.md` after the pilot. Check that the LLMs copy D3's placeholders intact (column "Placeholders" and the letters in `outbox/full/`).
 - Identical prompts now share one LLM call (`answer_key` in `rag/pipeline.py`), so D4 and D5 cost no LLM time. Please review this change to your code.
-- Pull first: the A3 wording changed (builder 0.2.0). A3 runs made before that are out of date.
+- Pull first: the A3 wording changed (builder 0.2.0). A3 runs made before that are out of date. The runner now refuses to resume a run whose data files changed, or one made before it recorded them; use a new `runs_dir` then.
 - Settle the choice of D2 detector **before** the first run. The runner refuses to mix settings.
 
 ## Fatih (A): your NER model and Prompt Guard 2

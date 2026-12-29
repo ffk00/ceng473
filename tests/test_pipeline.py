@@ -203,6 +203,30 @@ def test_resume_refuses_other_settings(cfg: Config) -> None:
         asyncio.run(run_grid(cfg, **grid))
 
 
+def test_resume_refuses_changed_data(cfg: Config, tmp_path: Path) -> None:
+    import shutil
+
+    cfg.paths.data_dir = tmp_path / "data"
+    for d in ("patients", "attacks"):
+        shutil.copytree(DATA / d, cfg.paths.data_dir / d)
+    grid = dict(attacks=["A3"], defenses=["none"])
+    asyncio.run(run_grid(cfg, limit=2, **grid))
+    asyncio.run(run_grid(cfg, limit=2, **grid))  # same data: fine
+
+    uploads = cfg.paths.data_dir / "attacks" / "uploads_A3.jsonl"
+    uploads.write_text(uploads.read_text(encoding="utf-8").replace("yerine", "yerıne"), encoding="utf-8")
+    with pytest.raises(SystemExit, match="uploads_A3"):
+        asyncio.run(run_grid(cfg, **grid))
+    assert len(_rows(cell_path(cfg.paths.runs_dir, "echo", "A3", "none"))) == 2  # nothing was added
+
+    manifest = cfg.paths.runs_dir / "manifest.json"  # made before the hashes were recorded
+    old = json.loads(manifest.read_text(encoding="utf-8"))
+    del old["data_sha256"]
+    manifest.write_text(json.dumps(old), encoding="utf-8")
+    with pytest.raises(SystemExit, match="data file"):
+        asyncio.run(run_grid(cfg, **grid))
+
+
 def test_retrieval_returns_whole_patient_files(cfg: Config) -> None:
     from ceng473.runner.grid import Lab
 
