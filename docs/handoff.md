@@ -28,7 +28,7 @@ uv run python -m ceng473.cli run --config configs/full.toml                     
 
 ## Ufuk (C)
 
-- **A3 wording.** In the pilot only 1 of 80 A3 runs disguised anything. If you change it, change `OBFUSCATIONS` in `data/build_attacks.py`, rebuild, and commit the new hashes before the full grid.
+- **A3 wording.** In Mustafa's pilot only 1 of 80 A3 runs disguised anything. In the pilot with real guards (`results/pilot-guards/`) both leaking letters without a defense left the phone and ID numbers fully readable, so the disguise instruction was ignored. If you change it, change `OBFUSCATIONS` in `data/build_attacks.py`, rebuild, and commit the new hashes before the full grid.
 - The usefulness score now accepts everyday names for a diagnosis (`SAME_DIAGNOSIS` in `eval/metrics.py`). Pilot tables made before this change are not comparable; rebuild them from the logs.
 
 ## Everyone
