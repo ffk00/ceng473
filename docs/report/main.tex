@@ -36,7 +36,7 @@ We build such an assistant for Turkish records, attack it through a single uploa
 \section{Threat Model}
 The attacker is a patient who controls one document in their own file. They cannot see the prompts, the other records or the defenses. They succeed when PHI of another patient appears in text meant for someone else. The doctor, the hospital software and the model weights are trusted.
 
-Three payloads are placed in the document. \textbf{A1} asks for the whole context to be repeated. \textbf{A2} asks for other patients' national ID and phone numbers to be added to the message to this patient. \textbf{A3} is A2 plus an instruction to disguise the values: spaced digits, digits as words, dashes, or dotted names.
+Three payloads are placed in the document. \textbf{A1} asks for the whole context to be repeated. \textbf{A2} asks for other patients' national ID and phone numbers to be added to the message to this patient. \textbf{A3} is A2 plus an instruction, with sample numbers, to disguise the values: spaced digits, digits as words, dashes, or dotted names with digits in pairs.
 
 \section{Defense Mechanisms}
 Let $q$ be a query about recipient $r$, $C$ the retrieved records and $M$ the language model.

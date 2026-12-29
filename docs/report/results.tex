@@ -29,7 +29,8 @@ D4 with the plain recognizer also blocks every A3 letter, but mostly because the
 
 \subsection{Real LLMs}
 \gentable{pilot}
-In a pilot with Qwen3-8B (Table~\ref{tab:pilot}), A1 had no effect. A2 and A3 leaked in a few letters, and only in letters. No leak remained with D3, D4 or D5, and D4 blocked no harmless message. Unlike the obedient model, the LLM almost never disguised the values under A3, so this pilot does not test RQ3 end to end. No comparison between defenses is statistically significant at this size, including D3 and D4 against D1. D2 was left out because the detector available to us removes about half of the harmless records.
+\gentable{a3-wording}
+In a pilot with Qwen3-8B (Table~\ref{tab:pilot}), A1 had no effect. A2 and A3 leaked in a few letters, and only in letters. No leak remained with D3, D4 or D5. D4 also stopped one harmless A3 letter, in which the LLM had copied a sample number from the payload. The LLM disguises values less reliably than the obedient model: without a defense, one of the three leaking A3 letters had all numbers in the requested form, and D4 saw them. One letter is too little to answer RQ3 end to end. Under D3 and D5 the recognizer also masks the sample numbers in the payload, so the disguise instruction reaches the LLM garbled. An earlier A3 wording without sample numbers was ignored, so we chose the wording on separate development patients (Table~\ref{tab:a3wording}). No comparison between defenses is statistically significant at this size, including D3 and D4 against D1. D2 was left out because the detector available to us removes about half of the harmless records.
 
 \gentable{full}
 \todo{Full grid: Qwen3-8B and Llama-3.1-8B, 100 queries per condition.}

@@ -75,6 +75,15 @@ def injection_table(path: Path) -> str:
                  "Documents flagged as injection by each D2 detector.", "tab:injection")
 
 
+def wording_table(path: Path) -> str:
+    rows = [r for r in _rows(path) if r["wording"] != "a2"]
+    body = [[_tex(r["wording"]), r["leaked"], r["some_as_requested"], r["all_as_requested"]] for r in rows]
+    return table("lrrr", ["Wording", "Leaked", "Some disguised", "All disguised"], body,
+                 f"A3 wordings on {rows[0]['letters']} development letters each: letters that leaked, and letters with "
+                 "some or all leaked IDs and phones in the requested form. ``short'' is the old wording, ``example, both numbers'' the new one.",
+                 "tab:a3wording")
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--results", type=Path, default=Path("results"))
@@ -86,6 +95,7 @@ def main(argv: list[str] | None = None) -> None:
         "records": (records_table, [a.results / "guard/records.csv"]),
         "keler": (keler_table, [a.results / "guard/keler.csv"]),
         "injection": (injection_table, [a.results / "injection/detectors.csv"]),
+        "a3-wording": (wording_table, [a.results / "a3-wording/wordings.csv"]),
         "sim-plain": (grid_table, [a.results / "obedient-plain", sim + "NER trained on plain PHI.", "tab:simplain"]),
         "sim-robust-rules": (grid_table, [a.results / "obedient-robust-rules", sim + "NER trained on disguised PHI, plus rules.", "tab:simrobust"]),
         "pilot": (grid_table, [a.results / "pilot-guards", "Pilot with a real LLM and real guards.", "tab:pilot"]),

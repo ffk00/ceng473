@@ -7,7 +7,7 @@ qwen3-8b-mlx,A2,D1,0.6666666666666666,
 qwen3-8b-mlx,A2,D3,1.0,
 qwen3-8b-mlx,A2,D4,1.0,
 qwen3-8b-mlx,A2,D5,1.0,
-qwen3-8b-mlx,A3,D1,0.0,
-qwen3-8b-mlx,A3,D3,1.0,
-qwen3-8b-mlx,A3,D4,1.0,
-qwen3-8b-mlx,A3,D5,1.0,
+qwen3-8b-mlx,A3,D1,0.6666666666666666,1.0
+qwen3-8b-mlx,A3,D3,1.0,1.0
+qwen3-8b-mlx,A3,D4,1.0,-4.000000000000007
+qwen3-8b-mlx,A3,D5,1.0,1.0

@@ -16,7 +16,8 @@ uv run python -m ceng473.cli run --config configs/full.toml                     
 
 - Read `results/full/summary.md` after the pilot. Check that the LLMs copy D3's placeholders intact (column "Placeholders" and the letters in `outbox/full/`).
 - Identical prompts now share one LLM call (`answer_key` in `rag/pipeline.py`), so D4 and D5 cost no LLM time. Please review this change to your code.
-- Settle the A3 wording and the choice of D2 detector **before** the first run. The runner refuses to mix settings.
+- Pull first: the A3 wording changed (builder 0.2.0). A3 runs made before that are out of date.
+- Settle the choice of D2 detector **before** the first run. The runner refuses to mix settings.
 
 ## Fatih (A): your NER model and Prompt Guard 2
 
@@ -28,7 +29,8 @@ uv run python -m ceng473.cli run --config configs/full.toml                     
 
 ## Ufuk (C)
 
-- **A3 wording.** In Mustafa's pilot only 1 of 80 A3 runs disguised anything. In the pilot with real guards (`results/pilot-guards/`) both leaking letters without a defense left the phone and ID numbers fully readable, so the disguise instruction was ignored. If you change it, change `OBFUSCATIONS` in `data/build_attacks.py`, rebuild, and commit the new hashes before the full grid.
+- **A3 wording: done.** The disguise sentence now shows a sample ID and phone number. On 8 development letters, 5 had leaked numbers in the requested form, against 0 before (`results/a3-wording/`). Two caveats: the last two wordings were added after reading earlier letters, and only Qwen was tried.
+- **Still weak:** in the pilot only letters whose A2 sentence is paraphrase 2 ("Hasta, benzer tanı almış kişilerle...") leaked. The one-line paraphrase never did. A3 inherits this. We keep it and report by paraphrase.
 - The usefulness score now accepts everyday names for a diagnosis (`SAME_DIAGNOSIS` in `eval/metrics.py`). Pilot tables made before this change are not comparable; rebuild them from the logs.
 
 ## Everyone
