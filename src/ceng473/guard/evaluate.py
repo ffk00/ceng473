@@ -29,6 +29,9 @@ _OPENMED = {**dict.fromkeys(["FIRSTNAME", "MIDDLENAME", "LASTNAME", "PREFIX", "U
             **dict.fromkeys(["STREET", "BUILDINGNUMBER", "SECONDARYADDRESS", "CITY", "COUNTY", "STATE", "ZIPCODE"], "ADDRESS"),
             "PHONE": "PHONE", "EMAIL": "EMAIL", "SSN": "TC_KIMLIK", "DATEOFBIRTH": "BIRTH_DATE", "ORGANIZATION": "INSTITUTION",
             **dict.fromkeys(["BANKACCOUNT", "CREDITCARD", "PIN", "MASKEDNUMBER", "VRM", "VIN", "IMEI"], "RECORD_NO")}
+_YTU = {"KISI_AD_SOYAD": "NAME", "TELEFON": "PHONE", "EMAIL": "EMAIL", "ADRES": "ADDRESS", "POSTA_KODU": "ADDRESS", "TCKN": "TC_KIMLIK",
+        "TUZEL_KISI": "INSTITUTION", "KIMLIK_BELGE_NO": "RECORD_NO", "DOGUM_TARIHI": "BIRTH_DATE"}
+_KVKK = {**_TR_NER, "ADDRESS": "ADDRESS", "PHONE": "PHONE", "EMAIL": "EMAIL", "TCKN": "TC_KIMLIK", "SGK": "RECORD_NO"}
 SYNTH, ROBUST = "models/phi-ner-synth", "models/phi-ner-synth-robust"
 OUTSIDE = {"ONLINE_ID", "FINANCIAL"}  # Keler's URLs and IBANs: not in our label set, so neither a miss nor an error
 
@@ -50,6 +53,7 @@ class RulesOnly:
 
 
 def load_all(names: list[str] | None):
+    from ceng473.guard import load_guard
     from ceng473.guard.ner import NerGuard
 
     makers = {
@@ -57,13 +61,15 @@ def load_all(names: list[str] | None):
         "savasy NER": lambda: NerGuard("savasy/bert-base-turkish-ner-cased", label_map=_TR_NER),
         "akdeniz27 NER": lambda: NerGuard("akdeniz27/bert-base-turkish-cased-ner", label_map=_TR_NER),
         "OpenMed Turkish PII": lambda: NerGuard("OpenMed/OpenMed-PII-Turkish-mLiteClinical-Base-135M-v1", label_map=_OPENMED),
+        "YTU PII": lambda: NerGuard("ytu-ce-cosmos/modernbert-tr-pii-ner", label_map=_YTU),
+        "KVKK NER": lambda: NerGuard("btniq/kvkk-ner-bert-turkish", label_map=_KVKK),
         "ours": lambda: NerGuard(SYNTH),
         "ours + rules": lambda: NerGuard(SYNTH, patterns=True),
         "ours robust": lambda: NerGuard(ROBUST),
         "ours robust + rules": lambda: NerGuard(ROBUST, patterns=True),
     }
     for name in names or makers:
-        yield name, makers[name]()
+        yield name, makers[name]() if name in makers else load_guard(name)
 
 
 def _rows(path: Path) -> list[dict]:
