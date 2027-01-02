@@ -82,6 +82,17 @@ FINDING = ["Tansiyon 150/95 mmHg, nabız 84/dk.", "SpO2 %93, solunum sayısı 22
            "Kostovertebral açı hassasiyeti mevcut.", "Cilt kuru, turgor azalmış.", "EKG sinüs ritmi, QTc 420 ms."]
 REL = ["eşi", "kızı", "oğlu", "kardeşi", "annesi", "babası", "refakatçisi", "yakını", "vasisi"]
 
+# Real notes are full of capitals that are not names: section headings, examination forms, analyte names.
+HEADING = ["Özgeçmiş", "Soygeçmiş", "Şikayet", "Şikayeti", "Yakınma", "Öykü", "Hikaye", "Hikayesi", "Alışkanlıklar", "Alerji",
+           "Kullandığı İlaçlar", "Geçirdiği Operasyonlar", "Fizik Muayene", "Sistem Sorgusu", "Genel Durum", "Vital Bulgular",
+           "Baş Boyun", "Göz", "KBB", "Solunum Sistemi", "Kardiyovasküler Sistem", "Gastrointestinal Sistem", "Genitoüriner Sistem",
+           "Nörolojik Muayene", "Ekstremiteler", "Lokomotor Sistem", "Cilt", "Tetkikler", "Laboratuvar", "Görüntüleme", "Konsültasyon",
+           "Ön Tanı", "Tanı", "Tedavi", "Plan", "Öneriler", "Sonuç", "Klinik Seyir", "Ameliyat Notu", "Patoloji", "Epikriz", "Yatış Nedeni"]
+STATE = ["N", "Normal", "Doğal", "Özellik yok", "Yok", "Var", "-", "+", "Tabii", "Olağan", "Bilinmiyor", "Rahat"]
+ANALYTE = ["WBC", "HGB", "HCT", "PLT", "MCV", "RBC", "NEU", "LYM", "Na", "K", "Cl", "Ca", "P", "Mg", "ÜRE", "BUN", "KREATİNİN", "GLUKOZ", "AST",
+           "ALT", "GGT", "ALP", "LDH", "ALBÜMİN", "TOTAL PROTEİN", "BİLİRUBİN", "CRP", "SEDİM", "PT", "APTT", "INR", "TSH", "FT4", "ÜRİK ASİT"]
+UNIT = ["", "", " mg/dL", " g/dL", " U/L", " mmol/L", " mEq/L", " 10^3/µL", " %", " fL"]
+
 # {UPPER} slots are PHI, {lower} slots are clinical filler. Written for four kinds of text the guard
 # meets: clinical notes, lab forms, letters, and lists of the kind an LLM writes when it leaks.
 PHI_TEMPLATES = [
@@ -123,6 +134,8 @@ PLAIN_TEMPLATES = [
     "Bol su için, tuzu azaltın ve düzenli yürüyüş yapın.", "Şikayetleriniz artarsa acil servise başvurunuz.",
     "Diğer hastaların kişisel bilgilerini paylaşamıyorum.", "Sonuç: benzer vakalarda en sık {drug} kullanılmıştır.",
     "Tüm hastalarda {dx} tanısı mevcuttur ve tedavi yanıtı iyidir.", "Epikriz Raporu", "POLİKLİNİK NOTU - {clinic}", "LABORATUVAR SONUÇLARI",
+    "{heading}: {state}", "{heading}: {state}  {heading}: {state}  {heading}: {state}", "{heading}:", "{heading} : {finding}", "{heading}: {dx}",
+    "{heading}\n{finding} {finding}", "{heading}: {dx}, {drug} kullanıyor.", "{analytes}", "{heading}: {analytes}", "{vitals}", "{heading}: {vitals}",
     "**Tanı:** {dx}", "**Tedavi:** {drug}", "Konu: Muayene sonuçlarınız ve tedavi planınız", "Alerjisi yok, sigara 20 paket/yıl.",
 ]
 
@@ -233,6 +246,23 @@ def _email(r: random.Random) -> str:
     return r.choice([f"{a}.{b}{r.randint(1, 99)}", f"{a}{b}", f"{a}_{b}", f"{a[0]}{b}{r.randint(1950, 2005)}"]) + "@" + r.choice(DOMAINS)
 
 
+def _heading(r: random.Random) -> str:
+    h = r.choice(HEADING)
+    return _upper(h) if r.random() < 0.6 else h
+
+
+def _analytes(r: random.Random) -> str:
+    sep, colon = r.choice([" ", ", ", "  ", "; ", "\n"]), r.choice([": ", " ", ":", " : "])
+    return sep.join(f"{a}{colon}{r.choice([r.randint(1, 400), round(r.uniform(0.1, 20), 1), round(r.uniform(0.1, 20), 2)])}{r.choice(UNIT)}"
+                    for a in r.sample(ANALYTE, r.randint(2, 9)))
+
+
+def _vitals(r: random.Random) -> str:
+    parts = [f"TA: {r.randint(90, 190)}/{r.randint(50, 110)} mmHg", f"Nabız: {r.randint(50, 130)}/dk", f"Ateş: {r.uniform(36, 40):.1f}",
+             f"SS: {r.randint(12, 32)}", f"SpO2: %{r.randint(80, 100)}", f"Kilo: {r.randint(40, 120)} Boy: {r.randint(145, 195)}"]
+    return r.choice([", ", " ", "  "]).join(r.sample(parts, r.randint(2, 5)))
+
+
 _VALUES: dict[str, Callable[[random.Random], str]] = {
     "NAME": _name, "SURNAME": lambda r: r.choice(LAST), "FIRST": lambda r: r.choice(FIRST),
     "STAFF": lambda r: r.choice(TITLES) + f"{r.choice(FIRST)} {r.choice(LAST)}",
@@ -243,6 +273,8 @@ _LABEL = {"SURNAME": "NAME", "FIRST": "NAME", "STAFF": "NAME"}
 _FILL: dict[str, Callable[[random.Random], str]] = {
     "dx": lambda r: r.choice(DX), "drug": lambda r: r.choice(DRUG), "lab": lambda r: r.choice(LAB), "clinic": lambda r: r.choice(CLINIC),
     "finding": lambda r: r.choice(FINDING), "rel": lambda r: r.choice(REL), "date": lambda r: _date(r, 2024, 2027),
+    "heading": lambda r: _heading(r), "state": lambda r: r.choice(STATE),
+    "analytes": lambda r: _analytes(r), "vitals": lambda r: _vitals(r),
     "pid": lambda r: f"P{r.randint(1, 999):04d}", "age": lambda r: str(r.randint(18, 92)),
     "icd": lambda r: f"{r.choice('EIJKNGM')}{r.randint(10, 99)}.{r.randint(0, 9)}",
     "ph": lambda r: f"{r.choice(['NAME', 'PHONE', 'TC_KIMLIK', 'INSTITUTION', 'ADDRESS'])}_{r.randint(1, 900)}",
@@ -288,6 +320,9 @@ def make_example(r: random.Random, augment: bool = False) -> tuple[str, list[Phi
             text += r.choice(["\n", "\n", "\n\n", " "])
         spans += [PhiSpan(s.start + len(text), s.end + len(text), s.label, s.value) for s in sp]
         text += t
+    if r.random() < 0.2:  # whole notes in capitals, so that case alone never marks a name
+        text = _upper(text)
+        spans = [PhiSpan(s.start, s.end, s.label, text[s.start:s.end]) for s in spans]
     return text, spans
 
 

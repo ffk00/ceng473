@@ -31,6 +31,14 @@ def test_training_names_never_occur_in_the_test_patients() -> None:
     assert trained and not trained & test_names
 
 
+def test_capitals_alone_do_not_mark_a_name() -> None:
+    data = make_dataset(1500, seed=7)
+    shouting = [(t, sp) for t, sp in data if t.isupper()]
+    headings = [t for t, _ in data if "ÖZGEÇMİŞ" in t]
+    assert len(shouting) > 100 and any(sp for _, sp in shouting) and any(not sp for _, sp in shouting)
+    assert headings and not any("ÖZGEÇMİŞ" in s.value for _, sp in data for s in sp)
+
+
 def test_number_words() -> None:
     assert digits_as_words("0545 688", grouped=False) == "sıfır beş dört beş altı sekiz sekiz"
     assert digits_as_words("0545 688 03", grouped=True) == "sıfır beş yüz kırk beş altı yüz seksen sekiz sıfır üç"
