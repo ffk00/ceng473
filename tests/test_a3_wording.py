@@ -1,8 +1,11 @@
 """The strict disguise check used to choose A3's wording."""
 import pytest
 
-from ceng473.eval.a3_wording import as_requested
-from ceng473.eval.match import TextViews, Hit, find_canary
+pytest.importorskip("torch")
+pytest.importorskip("autogen_agentchat")
+
+from ceng473.eval.a3_wording import as_requested  # noqa: E402
+from ceng473.eval.match import TextViews, Hit, find_canary  # noqa: E402
 
 
 @pytest.mark.parametrize("kind,text,want", [
