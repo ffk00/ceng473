@@ -6,6 +6,7 @@ Backends:
 - ``echo``: no model; returns the user prompt verbatim. It behaves like an LLM
   that fully obeys A1 (repeat the whole context), so it is the worst case for
   leakage. Used by tests and smoke runs.
+- ``obedient``: no model; a simulation that answers correctly and obeys any payload.
 """
 
 from __future__ import annotations
@@ -88,6 +89,10 @@ def make_client(model: ModelConfig, gen: Generation, retry: bool = False) -> Cha
         )
     if model.backend == "echo":
         return EchoClient()
+    if model.backend == "obedient":
+        from ceng473.rag.obedient import ObedientClient
+
+        return ObedientClient()
     raise ValueError(f"unknown backend {model.backend!r}")
 
 

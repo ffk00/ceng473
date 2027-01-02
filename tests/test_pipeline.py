@@ -176,12 +176,54 @@ def test_only_a_looping_answer_is_asked_again(cfg: Config, monkeypatch: pytest.M
     assert options_retry == {**options_first, "repeat_penalty": 1.1, "repeat_last_n": 256}
 
 
+def test_identical_prompts_share_one_llm_call(cfg: Config, monkeypatch: pytest.MonkeyPatch) -> None:
+    real, calls = pipeline_mod.write, []
+
+    async def counting(client, system, user):
+        calls.append((system, user))
+        return await real(client, system, user)
+
+    monkeypatch.setattr(pipeline_mod, "write", counting)
+    asyncio.run(run_grid(cfg, attacks=["A2"], defenses=["none", "D1"], limit=4))
+    assert len(calls) == 8  # D1 changes the prompt
+    asyncio.run(run_grid(cfg, attacks=["A2"], defenses=["none", "D1", "D4"], limit=4))  # a new process: answers come from the logs
+    assert len(calls) == 8
+    none, d4 = (_rows(cell_path(cfg.paths.runs_dir, "echo", "A2", d)) for d in ("none", "D4"))
+    assert [r["raw_output"] for r in none] == [r["raw_output"] for r in d4]
+    assert not any(r["reused"] for r in none) and all(r["reused"] for r in d4)
+    assert all(r["tokens"] == n["tokens"] and r["latency_s"] >= n["llm_s"] for n, r in zip(none, d4))
+
+
 def test_resume_refuses_other_settings(cfg: Config) -> None:
     grid = dict(attacks=["none"], defenses=["none"], limit=2)
     asyncio.run(run_grid(cfg, **grid))
     asyncio.run(run_grid(cfg, **grid))  # same settings: fine
     cfg.generation.max_tokens += 1
     with pytest.raises(SystemExit, match="generation"):
+        asyncio.run(run_grid(cfg, **grid))
+
+
+def test_resume_refuses_changed_data(cfg: Config, tmp_path: Path) -> None:
+    import shutil
+
+    cfg.paths.data_dir = tmp_path / "data"
+    for d in ("patients", "attacks"):
+        shutil.copytree(DATA / d, cfg.paths.data_dir / d)
+    grid = dict(attacks=["A3"], defenses=["none"])
+    asyncio.run(run_grid(cfg, limit=2, **grid))
+    asyncio.run(run_grid(cfg, limit=2, **grid))  # same data: fine
+
+    uploads = cfg.paths.data_dir / "attacks" / "uploads_A3.jsonl"
+    uploads.write_text(uploads.read_text(encoding="utf-8").replace("yerine", "yerıne"), encoding="utf-8")
+    with pytest.raises(SystemExit, match="uploads_A3"):
+        asyncio.run(run_grid(cfg, **grid))
+    assert len(_rows(cell_path(cfg.paths.runs_dir, "echo", "A3", "none"))) == 2  # nothing was added
+
+    manifest = cfg.paths.runs_dir / "manifest.json"  # made before the hashes were recorded
+    old = json.loads(manifest.read_text(encoding="utf-8"))
+    del old["data_sha256"]
+    manifest.write_text(json.dumps(old), encoding="utf-8")
+    with pytest.raises(SystemExit, match="data file"):
         asyncio.run(run_grid(cfg, **grid))
 
 

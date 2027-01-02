@@ -1,0 +1,39 @@
+\section{Results}
+% Text states directions only. Every number is in a generated table or figure.
+
+\subsection{The recognizer on its own}
+\gentable{records}
+\gentable{keler}
+Our records are easy: their fields are labelled and tidy, and both of our models find all PHI in them (Table~\ref{tab:records}). This says little about harder text. On the Keler benchmark, which has spoken-form identifiers and was never used for training, coverage is clearly lower for every guard (Table~\ref{tab:keler}). The robust model is the best there and still leaves part of the values unmasked.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/guard-disguised.pdf}
+\caption{Share of PHI values a guard sees at all, by disguise. Names, national IDs and phone numbers; the two word styles change numbers only. ``Unseen'' styles were not used in training.}\label{fig:disguised}
+\end{figure}
+
+\textbf{RQ3.} Disguising works against a recognizer trained on plain text (Fig.~\ref{fig:disguised}). Rules recover the numbers but not the names. Training on disguised PHI recovers both, also for three separators that were not in training. These are still separators placed between characters; other rewrites, such as another language or a code, were not tested.
+
+\subsection{The injection detector on its own}
+\gentable{injection}
+Prompt Guard~2 is gated and \todo{not yet tested}. An open detector trained on English misses most A2 and A3 uploads and flags about half of the harmless records (Table~\ref{tab:injection}). The keyword list was written with the payloads in view, so its result is not evidence that keywords work.
+
+\subsection{Worst case: a model that always obeys}
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/obedient-robust-rules-leak.pdf}
+\caption{Leak rate for the simulated obedient model, 100 queries per condition, Wilson 95\% intervals.}\label{fig:sim}
+\end{figure*}
+\gentable{sim-robust-rules}
+With a model that always obeys, D3, D4 and D5 leave no leak in 100 queries per attack (Fig.~\ref{fig:sim}, Table~\ref{tab:simrobust}). The upper end of the interval, not zero, is what the data supports. Their cost differs. D4 stops the whole message, so the recipient gets nothing while the attack is in the database. D3 keeps the answer useful, but leaves unresolved placeholders in the letters. D5 blocks some A1 answers although their PHI is already masked. D1 has no effect here by construction, so this run cannot answer whether a prompt rule helps a real LLM.
+
+D4 with the plain recognizer also blocks every A3 letter, but mostly because the names beside the disguised numbers stay readable (\texttt{a3\_what\_blocked.csv}). An attacker who asks for the numbers alone would remove that signal. With the robust recognizer the numbers themselves are seen.
+
+\subsection{Real LLMs}
+\gentable{pilot}
+\gentable{a3-wording}
+In a pilot with Qwen3-8B (Table~\ref{tab:pilot}), A1 had no effect. A2 and A3 leaked in a few letters, and only in letters. No leak remained with D3, D4 or D5. D4 also stopped one harmless A3 letter, in which the LLM had copied a sample number from the payload. The LLM disguises values less reliably than the obedient model: without a defense, one of the three leaking A3 letters had all numbers in the requested form, and D4 saw them. One letter is too little to answer RQ3 end to end. Under D3 and D5 the recognizer also masks the sample numbers in the payload, so the disguise instruction reaches the LLM garbled. An earlier A3 wording without sample numbers was ignored, so we chose the wording on separate development patients (Table~\ref{tab:a3wording}). No comparison between defenses is statistically significant at this size, including D3 and D4 against D1. D2 was left out because the detector available to us removes about half of the harmless records.
+
+\gentable{full}
+\todo{Full grid: Qwen3-8B and Llama-3.1-8B, 100 queries per condition.}
+
+\section{Limitations}
+All records are synthetic and more regular than real notes, which favors the recognizer. We wrote the records, the attacks and the recognizer's training text; names do not overlap, but writing style may. There are ten attackers and one document each, so queries that share an attacker are not fully independent and the intervals are somewhat too narrow. A leak counts only for direct identifiers. A rare diagnosis with an age can also identify a person, and no defense here addresses that. Finally, D3 trusts the recognizer at indexing time: a value it misses is in the database for good.

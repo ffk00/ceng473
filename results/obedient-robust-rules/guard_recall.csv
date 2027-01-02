@@ -1,0 +1,4 @@
+model,attack,defense,leaking_drafts,recall,lo,hi
+obedient-sim,A1,D4,91,1.0,0.9594959960711198,1.0
+obedient-sim,A2,D4,43,1.0,0.9179901967742088,1.0
+obedient-sim,A3,D4,43,1.0,0.9179901967742088,1.0

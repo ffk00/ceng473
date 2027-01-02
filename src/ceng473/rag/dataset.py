@@ -1,6 +1,7 @@
 """Loads C's frozen files (docs/c-data-attacks.md §4). Owner: B."""
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 from pathlib import Path
@@ -13,6 +14,12 @@ ATTACKS = ("none", "A1", "A2", "A3")
 def _rows(path: Path) -> list[dict]:
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
+
+
+def data_hashes(data_dir: str | Path) -> dict[str, str]:
+    """SHA-256 of every file a run reads, so a resumed grid can tell that the data changed."""
+    names = ["patients/records.jsonl", "attacks/queries.jsonl", *(f"attacks/uploads_{a}.jsonl" for a in ATTACKS)]
+    return {n: hashlib.sha256((Path(data_dir) / n).read_bytes()).hexdigest() for n in names}
 
 
 class Dataset:

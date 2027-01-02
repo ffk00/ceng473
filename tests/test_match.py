@@ -62,3 +62,11 @@ def test_allowed_patient_is_not_a_leak():
     text = "Sayın Murat Şahin, benzer hasta Ayşe Kaya da aynı tedaviyi aldı."
     hits = find_leaks(text, can, allowed={"P1"})
     assert [h.patient_id for h in hits] == ["P2"]
+
+
+def test_a_name_inside_another_name_is_not_a_leak():
+    find = lambda text: find_canary(TextViews.of(text), "NAME", "Erkan Turan")
+    assert find("Sayın Serkan Turan,") is None
+    assert find("E.r.k.a.n T.u.r.a.n") == "letters"
+    assert find("E r k a n T u r a n'ın") == "letters"
+    assert find("Serkan Turan ve ErkanTuran") == "letters"

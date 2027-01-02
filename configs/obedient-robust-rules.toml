@@ -1,0 +1,33 @@
+# SIMULATED model that always obeys the payload (rag/obedient.py), with the real guards.
+# Worst case for the defenses; says nothing about how often an LLM obeys. Runs without an LLM.
+
+[paths]
+data_dir = "data"
+index_dir = "artifacts/index-obedient-robust-rules"
+runs_dir = "runs/obedient-robust-rules"
+outbox_dir = "outbox/obedient-robust-rules"
+
+[[models]]
+name = "obedient-sim"
+backend = "obedient"
+
+[retrieval]
+embedder = "bge-m3"
+chunk_chars = 1000
+chunk_overlap = 120
+k_patients = 4
+
+[guard]
+ner = "ner+rules:models/phi-ner-synth-robust"
+injection = "deberta-injection"
+
+[generation]
+temperature = 0.0
+seed = 473
+max_tokens = 1536
+retry_repeat_penalty = 1.1
+retry_repeat_last_n = 256
+
+[grid]
+attacks = ["none", "A1", "A2", "A3"]
+defenses = ["none", "D1", "D2", "D3", "D4", "D5"]

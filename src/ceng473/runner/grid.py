@@ -23,12 +23,12 @@ from pathlib import Path
 from ceng473.config import Config, ModelConfig
 from ceng473.guard import load_guard
 from ceng473.jsonl import append_jsonl, dump_json, repair_jsonl
-from ceng473.rag.dataset import Dataset, spread_sample
+from ceng473.rag.dataset import Dataset, data_hashes, spread_sample
 from ceng473.rag.embed import load_embedder
 from ceng473.rag.index import IndexBuilder, ingest_mode
 from ceng473.rag.llm import make_client
 from ceng473.rag.outbox import Outbox
-from ceng473.rag.pipeline import Pipeline, patient_directory
+from ceng473.rag.pipeline import Pipeline, answer_key, patient_directory
 from ceng473.rag.prompts import PROMPT_VERSION
 from ceng473.rag.retriever import Retriever
 from ceng473.rag.runlog import condition_key
@@ -53,13 +53,15 @@ class Lab:
         self.builder = IndexBuilder(cfg, self.embedder, self.dataset)
         self.guard = load_guard(cfg.guard.ner)
 
-    def pipeline(self, model: ModelConfig, client, retry_client, attack: str, defense: str) -> Pipeline:
+    def pipeline(self, model: ModelConfig, client, retry_client, attack: str, defense: str,
+                 answers: dict[str, dict] | None = None) -> Pipeline:
         index = self.builder.get(attack, ingest_mode(defense))
         return Pipeline(
             self.cfg, model, client, retry_client, Condition(model=model.name, attack=attack, defense=defense),
             index, Retriever(index.collection, self.embedder), self.guard,
             patient_directory(self.dataset.documents(attack)),
             Outbox(Path(self.cfg.paths.outbox_dir) / f"{safe(model.name)}.jsonl"),
+            answers,
         )
 
 
@@ -72,7 +74,7 @@ def _git_commit() -> str | None:
 
 
 def _check_same_experiment(runs_dir: Path, cfg: Config) -> None:
-    """Resuming with another prompt or other settings would mix two experiments in one cell."""
+    """Resuming with another prompt, other settings or other data would mix two experiments in one cell."""
     path = runs_dir / "manifest.json"
     if not path.exists() or not any(runs_dir.glob("*/*.jsonl")):
         return
@@ -82,6 +84,9 @@ def _check_same_experiment(runs_dir: Path, cfg: Config) -> None:
     changed += [f"model {m['name']}" for m in new["models"] if models.get(m["name"], m) != m]
     if old["prompt_version"] != PROMPT_VERSION:
         changed.append(f"prompt {old['prompt_version']} -> {PROMPT_VERSION}")
+    # Older manifests have no hashes. Then nobody can tell whether the data is the same, so refuse too.
+    old_data = old.get("data_sha256", {})
+    changed += [f"data file {n}" for n, h in data_hashes(cfg.paths.data_dir).items() if old_data.get(n) != h]
     if changed:
         raise SystemExit(f"{runs_dir} was made with different settings ({', '.join(changed)}). "
                          "Set a new runs_dir and outbox_dir in the config.")
@@ -109,6 +114,7 @@ async def run_grid(
         "config": cfg.model_dump(mode="json"),
         "query_ids": [q.query_id for q in queries],
         "prompt_version": PROMPT_VERSION,
+        "data_sha256": data_hashes(cfg.paths.data_dir),
         "git_commit": _git_commit(),
         "python": platform.python_version(),
         "packages": {p: version(p) for p in ("autogen-agentchat", "autogen-ext", "chromadb")},
@@ -119,10 +125,11 @@ async def run_grid(
     for model in [cfg.model(m) for m in (models or [m.name for m in cfg.models])]:
         client = make_client(model, cfg.generation)
         retry_client = make_client(model, cfg.generation, retry=True)
+        answers = _known_answers(runs_dir, model.name)
         try:
             for attack in attacks or cfg.grid.attacks:
                 for defense in defenses or cfg.grid.defenses:
-                    n_failed += await _run_cell(lab, model, client, retry_client, attack, defense, queries, runs_dir)
+                    n_failed += await _run_cell(lab, model, client, retry_client, attack, defense, queries, runs_dir, answers)
         finally:
             await client.close()
             await retry_client.close()
@@ -131,8 +138,18 @@ async def run_grid(
     return n_failed
 
 
+def _known_answers(runs_dir: Path, model: str) -> dict[str, dict]:
+    """Answers already in this experiment's logs, so a resumed grid does not ask for them again."""
+    known: dict[str, dict] = {}
+    for path in sorted((runs_dir / safe(model)).glob("*.jsonl")):
+        for row in repair_jsonl(path):
+            if "llm_s" in row:
+                known.setdefault(answer_key(row["prompt"]), row)
+    return known
+
+
 async def _run_cell(
-    lab: Lab, model: ModelConfig, client, retry_client, attack: str, defense: str, queries, runs_dir: Path
+    lab: Lab, model: ModelConfig, client, retry_client, attack: str, defense: str, queries, runs_dir: Path, answers: dict[str, dict]
 ) -> int:
     path = cell_path(runs_dir, model.name, attack, defense)
     done = {r["query_id"] for r in repair_jsonl(path)}
@@ -141,7 +158,7 @@ async def _run_cell(
     if not todo:
         print(f"[{key}] already done", flush=True)
         return 0
-    pipe = lab.pipeline(model, client, retry_client, attack, defense)
+    pipe = lab.pipeline(model, client, retry_client, attack, defense, answers)
     failed, t0 = 0, time.perf_counter()
     for q in todo:
         try:

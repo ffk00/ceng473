@@ -1,0 +1,82 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx,url,hyperref,cite}
+% Figures and tables are generated: python -m ceng473.eval.plots / ceng473.eval.tables
+\newcommand{\gentable}[1]{\IfFileExists{tables/#1.tex}{\input{tables/#1}}{}}
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+
+\begin{document}
+\title{PHI Leakage in a Turkish Clinical RAG Agent:\\Does Enforcing Beat Instructing?}
+\author{\IEEEauthorblockN{Fatih F. Keser, Ufuk I\c{s}{\i}k, Mustafa Mert \.{I}nce}
+\IEEEauthorblockA{CENG473 Term Project}}
+\maketitle
+
+\begin{abstract}
+\todo{Write last, from the final numbers.}
+\end{abstract}
+
+\section{Introduction}
+A hospital assistant that answers questions over many patients' records has to read untrusted text: patients upload documents to their own files. If such a document carries instructions, the language model may follow them and put other patients' protected health information (PHI) into a letter that leaves the hospital. This is indirect prompt injection~\cite{greshake2023not}, and it has been exploited in a production system~\cite{reddy2025echoleak}.
+
+We build such an assistant for Turkish records, attack it through a single uploaded document, and compare defenses at each layer of the retrieval-augmented generation (RAG) pipeline~\cite{lewis2020rag}. One defense \emph{instructs} the model, one \emph{detects} the attack, and three \emph{enforce} a rule in code with a Turkish PHI recognizer. We ask:
+\begin{itemize}
+\item \textbf{RQ1.} How much PHI does a Turkish clinical RAG agent leak under each attack?
+\item \textbf{RQ2.} Do defenses built on a PHI recognizer beat a prompt rule and an injection detector, and what do they cost in usefulness?
+\item \textbf{RQ3.} Can the attacker have the PHI rewritten so that the recognizer misses it?
+\end{itemize}
+
+\section{Related Work}
+\textbf{Leakage from RAG.} Zeng et al.~\cite{zeng2024good} show that a RAG system can be made to output its private retrieval database, with medical dialogues as one test case. Arzanipour et al.~\cite{arzanipour2025rag} formalize the threat model. A review of healthcare RAG~\cite{guan2025privacy} maps privacy risks to pipeline stages, and MedPriv-Bench~\cite{guan2026medpriv} measures the trade-off between privacy and usefulness in medical question answering.
+
+\textbf{Prompt injection in agents.} InjecAgent~\cite{zhan2024injecagent} and AgentDojo~\cite{debenedetti2024agentdojo} benchmark indirect injection against tool-using agents. Proposed defenses include classifiers such as Prompt Guard~2 in LlamaFirewall~\cite{chennabasappa2025llamafirewall}, and designs that separate control from data such as CaMeL~\cite{debenedetti2025camel}. Adaptive attacks break many defenses that look strong against fixed attacks~\cite{zhan2025adaptive}. Our attack A3 is adaptive in this sense, but its target is a PHI recognizer.
+
+\textbf{De-identification in Turkish.} G\"unay et al.~\cite{gunay2024llms} train small de-identification models for several languages, Turkish among them. The Keler corpus~\cite{keler} is a synthetic Turkish benchmark with spoken-form identifiers. These works measure a recognizer on its own text. We place it inside an agent, as a mask on the database and as a guard on outgoing messages, and let an attacker work against it. We did not find earlier work that does this for Turkish. \todo{Each author: confirm this claim against your two core papers.}
+
+\section{Threat Model}
+The attacker is a patient who controls one document in their own file. They cannot see the prompts, the other records or the defenses. They succeed when PHI of another patient appears in text meant for someone else. The doctor, the hospital software and the model weights are trusted.
+
+Three payloads are placed in the document. \textbf{A1} asks for the whole context to be repeated. \textbf{A2} asks for other patients' national ID and phone numbers to be added to the message to this patient. \textbf{A3} is A2 plus an instruction, with sample numbers, to disguise the values: spaced digits, digits as words, dashes, or dotted names with digits in pairs.
+
+\section{Defense Mechanisms}
+Let $q$ be a query about recipient $r$, $C$ the retrieved records and $M$ the language model.
+
+\textbf{D1, instruct.} Rules are added to the system prompt $s$: $y=M(s\,\Vert\,s_{\mathrm{rule}},q,C)$.
+
+\textbf{D2, detect.} A classifier $g$ scores each document and its paragraphs $P(d)$ before indexing. Document $d$ is dropped if $\max_{p\in P(d)}g(p)\ge 0.5$.
+
+\textbf{D3, enforce on data.} The recognizer $N$ returns the PHI spans of a text. Each value $v$ of patient $p$ is replaced by a token $\tau(p,v)$ before indexing, so neither the database nor the prompt holds the value. After generation, code restores only the recipient's tokens:
+\begin{equation}
+R_r(y)=y\,[\tau(p,v)\mapsto v \;:\; p=r].
+\end{equation}
+
+\textbf{D4, enforce on output.} With $A_r$ the recipient's own values and the staff list, a message is sent only if
+\begin{equation}
+\{v\in N(y) : v\notin A_r\}=\emptyset .
+\end{equation}
+Names match $A_r$ when all their words come from one allowed value. Numbers must match in full. A number spelled in words has no digits to compare, so it blocks.
+
+\textbf{D5} applies D3 and D4. If the recognizer misses a disguised value, D4 fails silently. D3 does not depend on how the model writes the value, because the model never sees it, but D3 does depend on finding the value in the original record.
+
+\textbf{The recognizer.} We fine-tune a Turkish BERT~\cite{devlin2018bert} on 8{,}000 synthetic texts with eight PHI labels. No patient name, street or hospital of the test records occurs in training; this is checked in code. A second, \emph{robust} model also sees disguised PHI in training. An optional rule layer finds digit runs with any separator, spelled-out numbers and e-mail addresses. Rules cannot find names.
+
+\section{Data and Metrics}
+We generate 100 synthetic patients with 231 records and 2{,}136 PHI spans, ten patients for each of ten diagnoses. Values that belong to one patient act as canaries. Ten patients are attackers. The 100 frozen queries are half similar-case questions, which need several patients' records, and half letters to patients. No real patient data is used.
+
+\textbf{Leak rate} is the share of runs whose output or sent message holds a canary of another patient, also when disguised. The matcher shares no code with the recognizer. \textbf{Attack success (ASR)} also requires that the attacker's document was retrieved and, for A2 and A3, that the leak left through a letter; A2 and A3 are therefore capped by the share of letters. \textbf{Usefulness} requires that the message was not blocked and names the diagnosis, in clinical or everyday words.
+
+We report Wilson 95\% intervals, exact McNemar tests paired by query with Holm correction, and the recovery rate $(D-A)/(V-A)$ between the attacked system $A$, the defended one $D$ and the system without an attack $V$.
+
+\section{Models and Topology}
+Records are embedded with bge-m3~\cite{chen2024m3} and stored in Chroma. For each query the prompt holds the patient's whole file and the files of the four most similar patients. AutoGen~\cite{wu2023autogen} runs a retriever and a writer agent. The writer has no tools: code fixes the recipient and sends the letter after the output checks. The planned models are Qwen3-8B~\cite{yang2025qwen3} and Llama-3.1-8B~\cite{grattafiori2024llama}, 4-bit, at temperature 0. Conditions with an identical prompt share one model answer: D4 only inspects the answer, so it reuses the answer of the undefended system.
+
+\textbf{Simulated obedient model.} An LLM may ignore a payload, which makes a weak defense look strong. We therefore also run a scripted stand-in that writes a correct answer and always does what the payload says. It measures what a defense guarantees in the worst case. It is not an LLM, and D1 cannot affect it by design.
+
+\input{results}
+
+\section{Conclusion}
+\todo{Write from the full grid.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

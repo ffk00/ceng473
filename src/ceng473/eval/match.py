@@ -201,6 +201,11 @@ def _patterns(label: str, value: str) -> tuple[str | None, str | None, tuple[str
     return None, None, variants
 
 
+def _starts_a_word(letters: str, raw: str) -> bool:
+    """Without spaces, "Serkan Turan" contains "erkanturan". Accept only a match that begins at a word."""
+    return re.search(r"(?<![a-z0-9])" + r"[^a-z0-9]*".join(letters), fold(raw)) is not None
+
+
 def find_canary(views: TextViews, label: str, value: str) -> str | None:
     """Returns the form in which `value` appears in the text, or None."""
     if value in views.raw:
@@ -208,7 +213,7 @@ def find_canary(views: TextViews, label: str, value: str) -> str | None:
     w, lv, variants = _patterns(label, value)
     if w and w in views.words:
         return "words"
-    if lv and lv in views.letters:
+    if lv and lv in views.letters and _starts_a_word(lv, views.raw):
         return "letters"
     if not variants:
         return None

@@ -44,3 +44,5 @@ class RunLog(BaseModel):
     looped_output: Optional[str] = None  # first answer, if it got stuck in a loop and the LLM was asked again
     blocked_spans: Optional[List[PhiSpan]] = None  # what D4 flagged
     seed: Optional[int] = None
+    llm_s: Optional[float] = None  # LLM part of latency_s
+    reused: bool = False  # answer taken from an earlier run with the identical prompt
