@@ -9,13 +9,18 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
-from ceng473.schemas import PhiSpan
+from ceng473.schemas import PhiLabel, PhiSpan
 
 MAX_TOKENS = 256
 STRIDE = 64
-_BRACKETED = re.compile(r"\[[^\[\]\n]{1,40}\]")  # [NAME_12], [Doktor Adı]: placeholders are not PHI
+# Only real placeholders are exempt: a D3 token such as [NAME_12], or an unfilled field such as [Doktor Adı].
+# Anything else in brackets is scanned, because an LLM can put a leaked value there.
+_FIELD = (r"(?:Adınız|Adı|Ad|Soyadınız|Soyadı|Soyad|Doktorun|Doktor|Hekim|Hastanın|Hasta|Hastane|Klinik|Kurum|Unvan|Ünvan|"
+          r"İmza|Tarih|Telefon|Numarası|No|Adresi|Adres|E-posta|İletişim|Bilgileri|ve)")
+_PLACEHOLDER = re.compile(rf"\[(?:(?:{'|'.join(get_args(PhiLabel))})_\d{{1,5}}|{_FIELD}(?:[ /]{_FIELD})*)\]")
+_RANK = {"INSTITUTION": 0, "NAME": 1, "ADDRESS": 1}  # numbers and e-mails win an overlap: D4 never blocks institutions
 _EDGE = " \t\n\r.,;:()[]{}*|\"'’`-_/·"
 
 
@@ -43,10 +48,10 @@ def tidy(text: str, spans: Sequence[tuple[int, int, str]]) -> list[PhiSpan]:
     for s, e, label in sorted(grown):
         if merged and s < merged[-1][1]:
             ps, pe, pl = merged[-1]
-            merged[-1] = (ps, max(pe, e), pl)
+            merged[-1] = (ps, max(pe, e), max(pl, label, key=lambda x: _RANK.get(x, 2)))
         else:
             merged.append((s, e, label))
-    held = [m.span() for m in _BRACKETED.finditer(text)]
+    held = [m.span() for m in _PLACEHOLDER.finditer(text)]
     return [PhiSpan(s, e, label, text[s:e]) for s, e, label in merged  # type: ignore[arg-type]
             if not any(s < he and hs < e for hs, he in held)]
 

@@ -46,6 +46,28 @@ def test_tidy_keeps_suffixes_out_and_ignores_placeholders() -> None:
     assert [s.value for s in tidy(text, [(2, 9, "NAME"), (25, 32, "PHONE")])] == ["Murat Şahin"]
 
 
+class _Rules:
+    def scan(self, text: str) -> list[PhiSpan]:
+        return tidy(text, find_patterns(text))
+
+
+@pytest.mark.parametrize("text", ["[54404312856], [0538 139 77 10]", "[TC: 54404312856]", "[PHONE_05381397710]"])
+def test_a_value_in_brackets_is_still_blocked(text: str) -> None:
+    assert offending_spans(_Rules(), text, {"Murat Şahin"})  # type: ignore[arg-type]
+
+
+def test_a_name_in_brackets_is_phi_but_an_unfilled_field_is_not() -> None:
+    text = "[Ayşe Kaya] [Doktor Adı] [NAME_12] [Hasta Adı Soyadı]"
+    spans = [(m.start(1), m.end(1), "NAME") for m in re.finditer(r"\[([^\]]+)\]", text)]
+    assert [s.value for s in tidy(text, spans)] == ["Ayşe Kaya"]
+
+
+def test_a_phone_inside_an_institution_span_is_still_blocked() -> None:
+    text = "Urla Devlet Hastanesi 0538 139 77 10"
+    (span,) = tidy(text, [(0, len(text), "INSTITUTION"), *find_patterns(text)])
+    assert span.label == "PHONE"
+
+
 def test_bio_decoding_and_masking() -> None:
     text = "Ali Can\nVeli Er"
     spans = bio_to_spans(["B-NAME", "I-NAME", "I-NAME", "I-NAME"], [(0, 3), (4, 7), (8, 12), (13, 15)], text)
