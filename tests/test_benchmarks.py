@@ -25,6 +25,11 @@ def test_words_outside_our_label_set_are_not_scored() -> None:
     assert (c["tp"], c["fp"], c["fn"]) == (1, 1, 1)
 
 
+def test_titles_are_not_scored_even_inside_a_gold_name() -> None:
+    doc = ("Prof. Dr. Ayşe Kaya", [(0, 19, "NAME")])
+    assert count(doc, _Finds("Ayşe Kaya"))["fn"] == 0 and count(doc, _Finds("Prof. Dr. Ayşe Kaya"))["tp"] == 2
+
+
 def test_f1_and_recall_per_label() -> None:
     docs = [("Ayşe Kaya Urla Hastanesi", [(0, 9, "NAME"), (10, 24, "INSTITUTION")])] * 3
     s = score(docs, _Finds("Ayşe Kaya"))

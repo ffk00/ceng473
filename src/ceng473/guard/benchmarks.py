@@ -10,7 +10,8 @@ Neither is ever used for training. `--split dev` scores TR-EHR's dev split, for 
 
 A word is a positive if gold marks it as PHI. Word level, because the two corpora and the guards split the
 same value into spans differently. Categories outside our label set (dates, ages, titles, cities) are skipped:
-masking them is neither right nor wrong here.
+masking them is neither right nor wrong here. Titles are skipped by word, because TR-EHR counts "Dr" as part
+of the name and MultiGraSCCo does not.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from collections import Counter
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from ceng473.guard.defenses import tr_lower
 from ceng473.guard.evaluate import load_all
 
 Doc = tuple[str, list[tuple[int, int, "str | None"]]]  # text, gold spans; label None = skip these words
@@ -35,6 +37,7 @@ _MULTIGRASCCO = {
     **dict.fromkeys(["LOCATION_STREET", "LOCATION_ZIP"], "ADDRESS"),
     **dict.fromkeys(["CONTACT_PHONE", "CONTACT_FAX"], "PHONE"),
     "CONTACT_EMAIL": "EMAIL", "ID": "RECORD_NO"}
+_TITLES = {"dr", "uzm", "prof", "doç", "op", "yrd", "öğr", "üyesi", "doktor", "profesör", "doçent", "uzman"}
 _TR_EHR = {"PER": "NAME", "ORG": "INSTITUTION", "PHONE": "PHONE", "MRID": "RECORD_NO"}
 
 
@@ -65,7 +68,7 @@ def count(doc: Doc, guard) -> Counter:
         s, e = m.span()
         labels = [label for gs, ge, label in gold if s < ge and gs < e]
         label = next(filter(None, labels), None)
-        if labels and not label:
+        if labels and not label or tr_lower(m.group()) in _TITLES:
             continue
         hit = any(s < sp.end and sp.start < e for sp in spans)
         if label:

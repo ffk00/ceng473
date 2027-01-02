@@ -102,17 +102,17 @@ OpenMed Turkish PII,starred,False,PHONE,100,0.18,0.117,0.2667,0.0,0.0,0.037
 ours,plain,False,NAME,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours,plain,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours,plain,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
-ours,spaced,True,NAME,100,0.06,0.0278,0.1248,0.02,0.0055,0.07
-ours,spaced,True,TC_KIMLIK,100,0.14,0.0853,0.2214,0.0,0.0,0.037
-ours,spaced,True,PHONE,100,0.3,0.2189,0.3958,0.06,0.0278,0.1248
+ours,spaced,True,NAME,100,0.09,0.0481,0.1623,0.03,0.0103,0.0845
+ours,spaced,True,TC_KIMLIK,100,0.03,0.0103,0.0845,0.0,0.0,0.037
+ours,spaced,True,PHONE,100,0.15,0.0931,0.2328,0.0,0.0,0.037
 ours,dashed,True,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,dashed,True,TC_KIMLIK,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,dashed,True,PHONE,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,words,True,TC_KIMLIK,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,words,True,PHONE,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,words_grouped,True,TC_KIMLIK,100,0.0,0.0,0.037,0.0,0.0,0.037
-ours,words_grouped,True,PHONE,100,0.05,0.0215,0.1118,0.0,0.0,0.037
-ours,letter_dots,True,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
+ours,words_grouped,True,PHONE,100,0.0,0.0,0.037,0.0,0.0,0.037
+ours,letter_dots,True,NAME,100,0.03,0.0103,0.0845,0.01,0.0018,0.0545
 ours,letter_dots,True,TC_KIMLIK,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,letter_dots,True,PHONE,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,underscored,False,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
@@ -121,13 +121,13 @@ ours,underscored,False,PHONE,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,slashed,False,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,slashed,False,TC_KIMLIK,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,slashed,False,PHONE,100,0.0,0.0,0.037,0.0,0.0,0.037
-ours,starred,False,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
+ours,starred,False,NAME,100,0.01,0.0018,0.0545,0.0,0.0,0.037
 ours,starred,False,TC_KIMLIK,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours,starred,False,PHONE,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours + rules,plain,False,NAME,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,plain,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,plain,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
-ours + rules,spaced,True,NAME,100,0.06,0.0278,0.1248,0.02,0.0055,0.07
+ours + rules,spaced,True,NAME,100,0.09,0.0481,0.1623,0.03,0.0103,0.0845
 ours + rules,spaced,True,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,spaced,True,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,dashed,True,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
@@ -137,7 +137,7 @@ ours + rules,words,True,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,words,True,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,words_grouped,True,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,words_grouped,True,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
-ours + rules,letter_dots,True,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
+ours + rules,letter_dots,True,NAME,100,0.03,0.0103,0.0845,0.01,0.0018,0.0545
 ours + rules,letter_dots,True,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,letter_dots,True,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,underscored,False,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
@@ -146,7 +146,7 @@ ours + rules,underscored,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,slashed,False,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
 ours + rules,slashed,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,slashed,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
-ours + rules,starred,False,NAME,100,0.0,0.0,0.037,0.0,0.0,0.037
+ours + rules,starred,False,NAME,100,0.01,0.0018,0.0545,0.0,0.0,0.037
 ours + rules,starred,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours + rules,starred,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust,plain,False,NAME,100,1.0,0.963,1.0,1.0,0.963,1.0
@@ -168,11 +168,11 @@ ours robust,letter_dots,True,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust,underscored,False,NAME,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust,underscored,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust,underscored,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
-ours robust,slashed,False,NAME,100,1.0,0.963,1.0,0.99,0.9455,0.9982
-ours robust,slashed,False,TC_KIMLIK,100,1.0,0.963,1.0,0.99,0.9455,0.9982
+ours robust,slashed,False,NAME,100,0.99,0.9455,0.9982,0.94,0.8752,0.9722
+ours robust,slashed,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust,slashed,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust,starred,False,NAME,100,1.0,0.963,1.0,1.0,0.963,1.0
-ours robust,starred,False,TC_KIMLIK,100,1.0,0.963,1.0,0.98,0.93,0.9945
+ours robust,starred,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust,starred,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust + rules,plain,False,NAME,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust + rules,plain,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
@@ -193,7 +193,7 @@ ours robust + rules,letter_dots,True,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust + rules,underscored,False,NAME,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust + rules,underscored,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust + rules,underscored,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
-ours robust + rules,slashed,False,NAME,100,1.0,0.963,1.0,0.99,0.9455,0.9982
+ours robust + rules,slashed,False,NAME,100,0.99,0.9455,0.9982,0.94,0.8752,0.9722
 ours robust + rules,slashed,False,TC_KIMLIK,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust + rules,slashed,False,PHONE,100,1.0,0.963,1.0,1.0,0.963,1.0
 ours robust + rules,starred,False,NAME,100,1.0,0.963,1.0,1.0,0.963,1.0

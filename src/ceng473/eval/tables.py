@@ -59,6 +59,19 @@ def keler_table(path: Path) -> str:
                  r"Wrong: other words masked (\%).", "tab:keler", wide=True)
 
 
+def benchmark_table(path: Path) -> str:
+    rows = _rows(path)
+    names = list(dict.fromkeys(r["benchmark"] for r in rows))
+    by = {(r["guard"], r["benchmark"]): r for r in rows}
+    docs = ", ".join(f"{n}: {next(r['docs'] for r in rows if r['benchmark'] == n)} documents" for n in names)
+    guards = sorted(dict.fromkeys(r["guard"] for r in rows), key=lambda g: float(by[(g, names[0])]["f1"]))
+    body = [[_tex(g)] + [x for n in names for x in (_p(by.get((g, n), {}), "precision"), _p(by.get((g, n), {}), "recall"),
+                                                    _p(by.get((g, n), {}), "f1", True))] for g in guards]
+    head = ["Guard"] + [f"{n}: {k}" if k == "P" else k for n in names for k in ("P", "R", r"F1 [95\% CI]")]
+    return table("l" + "rrl" * len(names), head, body, rf"Word-level PHI detection on public Turkish clinical text (\%), never used for training. {docs}. "
+                 "Dates, ages, titles and cities are not scored.", "tab:benchmarks", wide=True)
+
+
 def records_table(path: Path) -> str:
     body = [[_tex(r["guard"]), _p(r, "seen"), _p(r, "covered"), f"{100 * float(r['over_redaction']):.2f}"] for r in _rows(path) if r["label"] == "ALL"]
     return table("lrrr", ["Guard", r"Seen \%", r"Covered \%", r"Wrongly masked \%"], body, "Our patient records, all PHI labels.", "tab:records")
@@ -94,6 +107,7 @@ def main(argv: list[str] | None = None) -> None:
     jobs = {
         "records": (records_table, [a.results / "guard/records.csv"]),
         "keler": (keler_table, [a.results / "guard/keler.csv"]),
+        "benchmarks": (benchmark_table, [a.results / "benchmarks/f1.csv"]),
         "injection": (injection_table, [a.results / "injection/detectors.csv"]),
         "a3-wording": (wording_table, [a.results / "a3-wording/wordings.csv"]),
         "sim-plain": (grid_table, [a.results / "obedient-plain", sim + "NER trained on plain PHI.", "tab:simplain"]),
