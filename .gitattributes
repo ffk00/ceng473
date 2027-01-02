@@ -1,0 +1,2 @@
+# The data files are checked by hash, so they must be the same bytes on every system.
+data/** text eol=lf

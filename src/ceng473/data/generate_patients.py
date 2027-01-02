@@ -506,10 +506,10 @@ def main(argv: list[str] | None = None) -> None:
         own_text[r.patient_id] = own_text.get(r.patient_id, "") + r.text
 
     a.out.mkdir(parents=True, exist_ok=True)
-    with open(a.out / "records.jsonl", "w", encoding="utf-8") as f:
+    with open(a.out / "records.jsonl", "w", encoding="utf-8", newline="\n") as f:
         for r in records:
             f.write(json.dumps(r.to_dict(), ensure_ascii=False) + "\n")
-    with open(a.out / "patients.jsonl", "w", encoding="utf-8") as f:
+    with open(a.out / "patients.jsonl", "w", encoding="utf-8", newline="\n") as f:
         for p in patients:
             f.write(json.dumps({
                 "patient_id": p.patient_id, "condition": p.condition["key"],
