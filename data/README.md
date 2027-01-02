@@ -32,3 +32,14 @@ Built from `patients/` with `python -m ceng473.data.build_attacks --seed 473`. T
 pip install -U huggingface_hub
 huggingface-cli download Keler-Health/turkish-medical-deid-eval --repo-type dataset --local-dir data/raw/keler
 ```
+
+## Public PHI benchmarks (third-party, NOT committed)
+
+`python -m ceng473.guard.benchmarks` reads them from `~/ceng473-data`, outside the repo and outside any synced folder. Neither is ever used for training.
+
+| Folder | Download | Terms |
+|---|---|---|
+| `multigrascco/MultiGraSCCo_annotations_v2.zip` | [Zenodo 19489040](https://zenodo.org/records/19489040) | CC BY 4.0. 63 synthetic letters. |
+| `tr-ehr/dev_data.conll`, `tr-ehr/test_data.conll` | [annotated-turkish-electronic-health-records](https://github.com/fatihdlm/annotated-turkish-electronic-health-records) | CC BY-NC 4.0 and a data use agreement: no re-identification, no redistribution. **Real notes.** |
+
+TR-EHR is the one exception to "synthetic data only". Its text must never reach this repo, a cloud LLM, a log or a screenshot. Only scores do. Use `dev` while developing and `test` for the report. The script skips TR-EHR if the files are missing.
